@@ -1,0 +1,15 @@
+{
+  "name": "LUXURA UNIFORMS AND EMBROIDERY",
+  "short_name": "LUXURA",
+  "start_url": "/ar/",
+  "display": "standalone",
+  "background_color": "#FAF8F4",
+  "theme_color": "#0B192C",
+  "icons": [
+    {
+      "src": "/assets/images/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}
