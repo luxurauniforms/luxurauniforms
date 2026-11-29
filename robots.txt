@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+Disallow: /admin/
+Disallow: /api/
+Disallow: /data/
+Disallow: /backups/
+
+Sitemap: https://www.luxurauniform.com/sitemap.xml

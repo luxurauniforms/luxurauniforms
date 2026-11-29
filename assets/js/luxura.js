@@ -1,0 +1,323 @@
+(function () {
+  var lang = document.body.getAttribute('data-lang') || 'ar';
+
+  // Mega-menu keyboard & click toggle
+  var megaItem = document.querySelector('.lux-mega-item');
+  var megaBtn = document.querySelector('.lux-mega-trigger');
+  if (megaItem && megaBtn) {
+    megaBtn.addEventListener('click', function (e) {
+      e.stopPropagation();
+      var open = megaItem.classList.toggle('open');
+      megaBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+    document.addEventListener('click', function (e) {
+      if (!megaItem.contains(e.target)) {
+        megaItem.classList.remove('open');
+        megaBtn.setAttribute('aria-expanded', 'false');
+      }
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') {
+        megaItem.classList.remove('open');
+        megaBtn.setAttribute('aria-expanded', 'false');
+      }
+    });
+  }
+
+  // Mobile drawer
+  var burger = document.getElementById('luxBurger');
+  var drawer = document.getElementById('luxMobileDrawer');
+  if (burger && drawer) {
+    burger.addEventListener('click', function () {
+      var hidden = drawer.hasAttribute('hidden');
+      if (hidden) drawer.removeAttribute('hidden');
+      else drawer.setAttribute('hidden', '');
+      burger.setAttribute('aria-expanded', hidden ? 'true' : 'false');
+    });
+  }
+
+  // Product gallery thumbnails
+  var mainImg = document.getElementById('luxMainProdImg');
+  var thumbs = document.querySelectorAll('.lux-thumb-btn');
+  for (var i = 0; i < thumbs.length; i++) {
+    thumbs[i].addEventListener('click', function () {
+      if (mainImg) mainImg.src = this.getAttribute('data-src');
+    });
+  }
+
+  // Catalog filter bar
+  var filterBar = document.getElementById('luxCatalogFilters');
+  if (filterBar) {
+    var btns = filterBar.querySelectorAll('button');
+    var items = document.querySelectorAll('.lux-filter-item');
+    for (var b = 0; b < btns.length; b++) {
+      btns[b].addEventListener('click', function () {
+        for (var k = 0; k < btns.length; k++) btns[k].classList.remove('active');
+        this.classList.add('active');
+        var f = this.getAttribute('data-filter');
+        for (var m = 0; m < items.length; m++) {
+          items[m].style.display = (f === 'all' || items[m].getAttribute('data-category') === f) ? '' : 'none';
+        }
+      });
+    }
+  }
+
+  // Prefill quote form from query params
+  var quoteForm = document.getElementById('luxQuoteForm');
+  if (quoteForm) {
+    var params = new URLSearchParams(window.location.search);
+    var qCat = params.get('category');
+    var qProd = params.get('product');
+    if (qCat && document.getElementById('luxQuoteCat')) document.getElementById('luxQuoteCat').value = qCat;
+    if (qProd && document.getElementById('luxQuoteProd')) document.getElementById('luxQuoteProd').value = qProd;
+
+    quoteForm.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var submitBtn = document.getElementById('luxQuoteSubmit');
+      var resBox = document.getElementById('luxQuoteResult');
+      submitBtn.disabled = true;
+
+      var fd = new FormData(quoteForm);
+      var payload = {
+        lang: lang,
+        website_hp: fd.get('website_hp') || '',
+        customerName: fd.get('customerName') || '',
+        companyName: fd.get('companyName') || '',
+        mobile: fd.get('mobile') || '',
+        email: fd.get('email') || '',
+        city: fd.get('city') || '',
+        category: fd.get('category') || '',
+        productType: fd.get('productType') || '',
+        quantity: fd.get('quantity') || '',
+        fabricPreference: fd.get('fabricPreference') || '',
+        embroideryRequirements: fd.get('embroideryRequirements') || '',
+        notes: fd.get('notes') || '',
+        consent: !!fd.get('consent')
+      };
+
+      var fileInput = document.getElementById('luxQuoteLogo');
+      var file = fileInput && fileInput.files && fileInput.files[0] ? fileInput.files[0] : null;
+
+      function buildWhatsAppFallbackUrl() {
+        var waBase = document.body.getAttribute('data-wa') || 'https://wa.me/966535377030';
+        var txt = lang === 'ar'
+          ? ('السلام عليكم لوكسورا، طلب عرض سعر:\nالاسم: ' + payload.customerName + '\nالجهة: ' + (payload.companyName || '-') + '\nالجوال: ' + payload.mobile + '\nالمدينة: ' + payload.city + '\nالقسم: ' + payload.category + '\nالمنتج: ' + (payload.productType || '-') + '\nالكمية: ' + payload.quantity + '\nالتطريز: ' + payload.embroideryRequirements + '\nملاحظات: ' + (payload.notes || '-'))
+          : ('Hello LUXURA, Quote Request:\nName: ' + payload.customerName + '\nCompany: ' + (payload.companyName || '-') + '\nMobile: ' + payload.mobile + '\nCity: ' + payload.city + '\nCategory: ' + payload.category + '\nProduct: ' + (payload.productType || '-') + '\nQuantity: ' + payload.quantity + '\nEmbroidery: ' + payload.embroideryRequirements + '\nNotes: ' + (payload.notes || '-'));
+        return waBase + '?text=' + encodeURIComponent(txt);
+      }
+
+      function showStaticSuccess() {
+        submitBtn.disabled = false;
+        resBox.removeAttribute('hidden');
+        resBox.className = 'lux-form-result';
+        var waLink = buildWhatsAppFallbackUrl();
+        var msg = lang === 'ar'
+          ? 'تم تجهيز طلب عرض السعر بنجاح! اضغط على الزر أدناه لإرسال التفاصيل مباشرة إلى فريق لوكسورا عبر واتساب (+966 53 537 7030):'
+          : 'Your quotation details are ready! Click below to send them directly to the LUXURA team via WhatsApp (+966 53 537 7030):';
+        resBox.innerHTML = '<strong>' + msg + '</strong><br><a class="lux-btn lux-btn-navy lux-btn-sm" style="margin-top:.6rem;" target="_blank" rel="noopener" href="' + waLink + '">' +
+          (lang === 'ar' ? 'إرسال الطلب عبر واتساب الآن' : 'Send Quote on WhatsApp Now') + '</a>';
+      }
+
+      function sendPayload() {
+        fetch('/api/enquiries', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        })
+          .then(function (r) {
+            if (r.status === 404 || r.status === 405) { showStaticSuccess(); return null; }
+            return r.json().then(function (j) { return { ok: r.ok, data: j }; });
+          })
+          .then(function (resp) {
+            if (!resp) return;
+            submitBtn.disabled = false;
+            resBox.removeAttribute('hidden');
+            if (resp.ok && resp.data.ok) {
+              resBox.className = 'lux-form-result';
+              var msg = lang === 'ar'
+                ? 'تم استلام طلبك بنجاح! رقم المرجع: ' + resp.data.enquiryId + '. '
+                : 'Your quotation request has been received! Reference: ' + resp.data.enquiryId + '. ';
+              resBox.innerHTML = '<strong>' + msg + '</strong><br><a class="lux-btn lux-btn-navy lux-btn-sm" style="margin-top:.6rem;" target="_blank" rel="noopener" href="' + resp.data.whatsappFollowUpUrl + '">' +
+                (lang === 'ar' ? 'متابعة فورية عبر واتساب' : 'Continue on WhatsApp') + '</a>';
+              quoteForm.reset();
+            } else {
+              resBox.className = 'lux-form-result error';
+              resBox.textContent = (resp.data && resp.data.error) ? resp.data.error : 'Submission failed.';
+            }
+          })
+          .catch(function () {
+            showStaticSuccess();
+          });
+      }
+
+      if (file) {
+        var reader = new FileReader();
+        reader.onload = function () {
+          payload.logoBase64 = reader.result;
+          payload.logoFileName = file.name;
+          sendPayload();
+        };
+        reader.readAsDataURL(file);
+      } else {
+        sendPayload();
+      }
+    });
+  }
+
+  // Bilingual AI Assistant Drawer
+  var aiToggle = document.getElementById('luxAiToggle');
+  var aiClose = document.getElementById('luxAiClose');
+  var aiDrawer = document.getElementById('luxAiDrawer');
+  var aiForm = document.getElementById('luxAiForm');
+  var aiInput = document.getElementById('luxAiInput');
+  var aiMsgs = document.getElementById('luxAiMessages');
+
+  if (aiToggle && aiDrawer) {
+    aiToggle.addEventListener('click', function () {
+      if (aiDrawer.hasAttribute('hidden')) aiDrawer.removeAttribute('hidden');
+      else aiDrawer.setAttribute('hidden', '');
+    });
+    if (aiClose) aiClose.addEventListener('click', function () { aiDrawer.setAttribute('hidden', ''); });
+  }
+
+  if (aiForm && aiInput && aiMsgs) {
+    aiForm.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var text = aiInput.value.trim();
+      if (!text) return;
+      var uDiv = document.createElement('div');
+      uDiv.className = 'lux-ai-msg user';
+      uDiv.textContent = text;
+      aiMsgs.appendChild(uDiv);
+      aiInput.value = '';
+      aiMsgs.scrollTop = aiMsgs.scrollHeight;
+
+      function appendAiReply(d) {
+        var bDiv = document.createElement('div');
+        bDiv.className = 'lux-ai-msg bot';
+        bDiv.textContent = d.reply || '';
+        if (d.whatsappUrl) {
+          var br = document.createElement('div');
+          br.style.marginTop = '.45rem';
+          var a = document.createElement('a');
+          a.href = d.whatsappUrl;
+          a.target = '_blank';
+          a.rel = 'noopener';
+          a.className = 'lux-btn lux-btn-gold lux-btn-sm';
+          a.textContent = d.lang === 'ar' ? 'واتساب مباشر' : 'WhatsApp Handoff';
+          br.appendChild(a);
+          bDiv.appendChild(br);
+        }
+        aiMsgs.appendChild(bDiv);
+        aiMsgs.scrollTop = aiMsgs.scrollHeight;
+      }
+
+      function offlineGroundedReply(q) {
+        var isArMsg = /[\u0600-\u06FF]/.test(q) || (!/[a-zA-Z]/.test(q) && lang === 'ar');
+        var waBase = document.body.getAttribute('data-wa') || 'https://wa.me/966535377030';
+        var mobile = document.body.getAttribute('data-mobile') || '+966 53 537 7030';
+        var asksPrice = /price|cost|how much|discount|سعر|كم|تكلفة|خصم/i.test(q);
+        var replyText;
+        if (asksPrice) {
+          replyText = isArMsg
+            ? 'تحدد الأسعار ومدة التنفيذ في لوكسورا بناءً على نوع الزي، القماش، الكمية، وتفاصيل التطريز. تواصل معنا عبر الواتساب (' + mobile + ') أو نموذج عرض السعر للحصول على تسعيرة رسمية.'
+            : 'LUXURA quotations depend on garment model, fabric, quantity, and embroidery details. Message us on WhatsApp (' + mobile + ') or submit the Request a Quote form for an official quotation.';
+        } else {
+          replyText = isArMsg
+            ? 'أهلاً بك في لوكسورا للزي الموحد والتطريز (تبوك، السعودية). نوفر أزياء الشركات والثوب السعودي المؤسسي، المطاعم والكافيهات، الشيف، الفنادق، الزي الطبي، المدارس والجامعات، الملابس الصناعية والأمنية، التطريز الإلكتروني، ومنتجات التخرج. تواصل مباشرة عبر الواتساب: ' + mobile
+            : 'Welcome to LUXURA UNIFORMS AND EMBROIDERY (Tabuk, Saudi Arabia). We manufacture corporate wear & Saudi thobes, restaurant/cafe uniforms, chef wear, hotel attire, medical scrubs, school/university uniforms, industrial workwear, computerized embroidery, and graduation stoles/caps. Chat on WhatsApp: ' + mobile;
+        }
+        return {
+          reply: replyText,
+          lang: isArMsg ? 'ar' : 'en',
+          whatsappUrl: waBase + '?text=' + encodeURIComponent((isArMsg ? 'استفسار لوكسورا: ' : 'LUXURA Enquiry: ') + q)
+        };
+      }
+
+      fetch('/api/ai/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ message: text, lang: lang })
+      })
+        .then(function (r) {
+          if (!r.ok) return offlineGroundedReply(text);
+          return r.json();
+        })
+        .then(appendAiReply)
+        .catch(function () {
+          appendAiReply(offlineGroundedReply(text));
+        });
+    });
+  }
+
+  // Click tracking (WhatsApp & Call)
+  var tracks = document.querySelectorAll('[data-track]');
+  for (var t = 0; t < tracks.length; t++) {
+    tracks[t].addEventListener('click', function () {
+      var kind = this.getAttribute('data-track');
+      var ev = kind === 'whatsapp' ? 'whatsapp_click' : 'call_click';
+      var payload = JSON.stringify({ event: ev });
+      if (navigator.sendBeacon) {
+        navigator.sendBeacon('/api/analytics/track', new Blob([payload], { type: 'application/json' }));
+      } else {
+        fetch('/api/analytics/track', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: payload, keepalive: true });
+      }
+    });
+  }
+
+  // Consent-gated Marketing & Analytics Tags (GA4 / GTM / Google Ads / Meta Pixel)
+  function initMarketingTags() {
+    if (localStorage.getItem('lux_pdpl_consent') !== 'accepted') return;
+    var ga4 = document.body.getAttribute('data-ga4') || '';
+    var gtm = document.body.getAttribute('data-gtm') || '';
+    var gads = document.body.getAttribute('data-gads') || '';
+    var pixel = document.body.getAttribute('data-pixel') || '';
+
+    if (gtm && /^GTM-[A-Z0-9]+$/i.test(gtm)) {
+      window.dataLayer = window.dataLayer || [];
+      window.dataLayer.push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' });
+      var gs = document.createElement('script');
+      gs.async = true;
+      gs.src = 'https://www.googletagmanager.com/gtm.js?id=' + encodeURIComponent(gtm);
+      document.head.appendChild(gs);
+    }
+    var gtagId = (ga4 && /^G-[A-Z0-9]+$/i.test(ga4)) ? ga4 : ((gads && /^AW-[0-9]+$/i.test(gads)) ? gads : '');
+    if (gtagId) {
+      window.dataLayer = window.dataLayer || [];
+      window.gtag = function () { window.dataLayer.push(arguments); };
+      window.gtag('js', new Date());
+      if (ga4) window.gtag('config', ga4);
+      if (gads) window.gtag('config', gads);
+      var s = document.createElement('script');
+      s.async = true;
+      s.src = 'https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(gtagId);
+      document.head.appendChild(s);
+    }
+    if (pixel && /^[0-9]{6,20}$/.test(pixel)) {
+      !function (f, b, e, v, n, t, s) {
+        if (f.fbq) return; n = f.fbq = function () { n.callMethod ? n.callMethod.apply(n, arguments) : n.queue.push(arguments); };
+        if (!f._fbq) f._fbq = n; n.push = n; n.loaded = !0; n.version = '2.0'; n.queue = [];
+        t = b.createElement(e); t.async = !0; t.src = v; s = b.getElementsByTagName(e)[0]; s.parentNode.insertBefore(t, s);
+      }(window, document, 'script', 'https://connect.facebook.net/en_US/fbevents.js');
+      window.fbq('init', pixel);
+      window.fbq('track', 'PageView');
+    }
+  }
+
+  // PDPL Privacy Consent Banner
+  var consentBar = document.getElementById('luxConsentBar');
+  if (consentBar && !localStorage.getItem('lux_pdpl_consent')) {
+    consentBar.removeAttribute('hidden');
+    document.getElementById('luxConsentAccept').addEventListener('click', function () {
+      localStorage.setItem('lux_pdpl_consent', 'accepted');
+      consentBar.setAttribute('hidden', '');
+      initMarketingTags();
+    });
+    document.getElementById('luxConsentDecline').addEventListener('click', function () {
+      localStorage.setItem('lux_pdpl_consent', 'essential');
+      consentBar.setAttribute('hidden', '');
+    });
+  } else {
+    initMarketingTags();
+  }
+})();
