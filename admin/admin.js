@@ -1,6 +1,26 @@
 (function () {
   var state = { user: null, csrf: '', tab: 'overview', adminLang: 'en' };
 
+  var TAB_LABELS = {
+    overview: ['Executive Overview', 'الملخص التنفيذي'],
+    enquiries: ['Customer Enquiries', 'طلبات واستفسارات العملاء'],
+    products: ['Products Catalog', 'كتالوج المنتجات'],
+    categories: ['Categories & Subcategories', 'الأقسام والتخصصات'],
+    homepage: ['Homepage & Content', 'إدارة الرئيسية والمحتوى'],
+    portfolio: ['Images, Logo & Portfolio', 'الشعار والصور ومعرض الأعمال'],
+    testimonials: ['Testimonials & Reviews', 'آراء وتقييمات العملاء'],
+    blog: ['Blog & Approval Queue', 'المدونة وقائمة الموافقة'],
+    social: ['Social Media Management', 'إدارة التواصل الاجتماعي'],
+    quotes: ['Daily Quote Generator', 'مولد الاقتباسات اليومية'],
+    seo: ['SEO, GEO, AEO & GBP', 'تحسين البحث وخرائط جوجل'],
+    locations: ['Saudi City Coverage', 'تغطية مدن المملكة'],
+    research: ['Tabuk & Competitor Intel', 'أبحاث سوق تبوك والمنافسين'],
+    agents: ['AI Agents & Virtual Team', 'وكلاء الذكاء الاصطناعي والفريق'],
+    analytics: ['Analytics & Marketing Tags', 'التحليلات وأكواد التتبع'],
+    settings: ['Company & Contact Settings', 'إعدادات الشركة والتواصل'],
+    security: ['Security, Users & Backups', 'الأمان والمستخدمون والنسخ الاحتياطي']
+  };
+
   function esc(s) {
     return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   }
@@ -13,6 +33,10 @@
     setTimeout(function () { b.setAttribute('hidden', ''); }, 5500);
   }
 
+  function showTabError(v, err) {
+    v.innerHTML = '<div class="adm-card"><p class="adm-err">' + esc(err && err.message ? err.message : 'Request failed.') + '</p></div>';
+  }
+
   function api(url, method, body) {
     var opts = { method: method || 'GET', headers: {} };
     if (state.csrf) opts.headers['X-CSRF-Token'] = state.csrf;
@@ -21,21 +45,42 @@
       opts.body = JSON.stringify(body);
     }
     return fetch(url, opts).then(function (r) {
-      return r.json().then(function (j) {
-        if (!r.ok) throw new Error(j.error || ('HTTP ' + r.status));
-        return j;
+      return r.text().then(function (txt) {
+        var j = null;
+        try { j = txt ? JSON.parse(txt) : {}; } catch (e) { j = null; }
+        if (!j && (r.status === 404 || r.status === 405)) {
+          throw new Error('Static host detected (no backend API here). Run C:\\web\\Launch-Luxura-Website.bat and open http://localhost:8080/admin/ (or host on Windows Server VPS).');
+        }
+        if (!r.ok) throw new Error((j && j.error) ? j.error : ('HTTP ' + r.status));
+        return j || {};
       });
     });
   }
 
+  var isStaticHost = /(?:^|\.)luxurauniform\.com$/i.test(window.location.hostname) || /\.github\.io$/i.test(window.location.hostname);
+
   function checkSession() {
-    fetch('/api/auth/me').then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
+    if (isStaticHost) {
+      var errEl = document.getElementById('loginErr');
+      errEl.textContent = 'Notice: You are viewing /admin/ on static GitHub Pages. To log in and edit products/database, run C:\\web\\Launch-Luxura-Website.bat and open http://localhost:8080/admin/ on your PC (or deploy to a Windows VPS).';
+      errEl.removeAttribute('hidden');
+      return;
+    }
+    fetch('/api/auth/me').then(function (r) {
+      if (r.status === 404 || r.status === 405) {
+        var errEl = document.getElementById('loginErr');
+        errEl.textContent = 'Notice: You are viewing /admin/ on static GitHub Pages. To log in and edit products/database, open C:\\web\\Launch-Luxura-Website.bat -> http://localhost:8080/admin/ on your PC (or deploy to a Windows VPS).';
+        errEl.removeAttribute('hidden');
+        return null;
+      }
+      return r.ok ? r.json() : null;
+    }).then(function (d) {
       if (d && d.authenticated) {
         state.user = d;
         state.csrf = d.csrfToken;
         enterDashboard();
       }
-    });
+    }).catch(function () {});
   }
 
   document.getElementById('loginForm').addEventListener('submit', function (e) {
@@ -62,16 +107,32 @@
     });
   });
 
+  function applyAdminLangLabels() {
+    var idx = state.adminLang === 'ar' ? 1 : 0;
+    document.documentElement.dir = state.adminLang === 'ar' ? 'rtl' : 'ltr';
+    var btns = document.querySelectorAll('#admNav button');
+    for (var i = 0; i < btns.length; i++) {
+      var k = btns[i].getAttribute('data-tab');
+      if (TAB_LABELS[k]) btns[i].textContent = TAB_LABELS[k][idx];
+    }
+    if (TAB_LABELS[state.tab]) document.getElementById('admTitle').textContent = TAB_LABELS[state.tab][idx];
+  }
+
   document.getElementById('admLangToggle').addEventListener('click', function () {
     state.adminLang = state.adminLang === 'en' ? 'ar' : 'en';
-    document.documentElement.dir = state.adminLang === 'ar' ? 'rtl' : 'ltr';
+    applyAdminLangLabels();
     renderTab(state.tab);
   });
 
   function enterDashboard() {
-    document.getElementById('authGate').setAttribute('hidden', '');
-    document.getElementById('adminShell').removeAttribute('hidden');
+    var gate = document.getElementById('authGate');
+    var shell = document.getElementById('adminShell');
+    gate.setAttribute('hidden', '');
+    gate.style.display = 'none';
+    shell.removeAttribute('hidden');
+    shell.style.display = 'grid';
     document.getElementById('admUserBadge').textContent = state.user.username + ' (' + state.user.role + ')';
+    applyAdminLangLabels();
     renderTab('overview');
   }
 
@@ -81,7 +142,7 @@
       for (var j = 0; j < navBtns.length; j++) navBtns[j].classList.remove('active');
       this.classList.add('active');
       state.tab = this.getAttribute('data-tab');
-      document.getElementById('admTitle').textContent = this.textContent;
+      applyAdminLangLabels();
       renderTab(state.tab);
     });
   }
@@ -134,7 +195,7 @@
           '</div>' +
           '<div class="adm-card"><h3>Recent Management Activity</h3><div class="adm-table-wrap"><table><thead><tr><th>Time UTC</th><th>Actor</th><th>Action</th><th>Target</th></tr></thead><tbody>' + (auditRows || '<tr><td colspan="4">No logs yet.</td></tr>') + '</tbody></table></div></div>' +
         '</div>';
-    });
+    }).catch(function (err) { showTabError(v, err); });
   }
 
   function renderEnquiries(v) {
@@ -147,6 +208,8 @@
           '<td>' + esc(e.customerName) + '<br><small>' + esc(e.companyName) + '</small></td>' +
           '<td>' + esc(e.mobile) + '<br><small>' + esc(e.email) + '</small></td>' +
           '<td>' + esc(e.city) + ' / ' + esc(e.category) + '<br><small>Qty: ' + esc(e.quantity) + ' | ' + esc(e.embroideryRequirements) + '</small>' +
+          (e.fabricPreference ? '<br><small>Fabric: ' + esc(e.fabricPreference) + '</small>' : '') +
+          (e.notes ? '<br><small>Notes: ' + esc(e.notes) + '</small>' : '') +
           (e.logoUrl ? '<br><a href="' + esc(e.logoUrl) + '" target="_blank">View Logo File</a>' : '') + '</td>' +
           '<td><select data-idx="' + idx + '" class="enq-status">' +
             ['New', 'In Review', 'Quoted', 'Follow-up', 'Won', 'Closed'].map(function (st) {
@@ -163,10 +226,10 @@
         sels[i].addEventListener('change', function () {
           var idx = parseInt(this.getAttribute('data-idx'), 10);
           list[idx].status = this.value;
-          api('/api/admin/enquiries', 'PUT', list).then(function () { toast('Enquiry status updated.'); });
+          api('/api/admin/enquiries', 'PUT', list).then(function () { toast('Enquiry status updated.'); }).catch(function (err) { toast(err.message, true); });
         });
       }
-    });
+    }).catch(function (err) { showTabError(v, err); });
   }
 
   function renderProducts(v) {
@@ -237,10 +300,12 @@
           ex.shortEn = fd.get('descEn'); ex.shortAr = fd.get('descAr');
           ex.fabricEn = fd.get('fabricEn'); ex.fabricAr = fd.get('fabricAr');
           ex.embroideryEn = fd.get('embroideryEn'); ex.image = fd.get('image');
-          api('/api/admin/products', 'PUT', list).then(function () { toast('Product updated and live!'); renderProducts(v); });
+          if (!Array.isArray(ex.gallery) || ex.gallery.length === 0) ex.gallery = [ex.image];
+          else ex.gallery[0] = ex.image;
+          api('/api/admin/products', 'PUT', list).then(function () { toast('Product updated and live!'); renderProducts(v); }).catch(function (err) { toast(err.message, true); });
           return;
         }
-        var slug = String(fd.get('nameEn')).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+        var slug = String(fd.get('nameEn')).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || ('product-' + Date.now());
         api('/api/admin/products', 'POST', {
           slug: slug, category: fd.get('category'), subcategory: '', visible: true, featured: true,
           price: fd.get('price') || '', isIllustrativeImage: true,
@@ -253,7 +318,7 @@
           image: fd.get('image'), gallery: [fd.get('image')],
           seoTitleEn: fd.get('nameEn') + ' | LUXURA UNIFORMS', seoTitleAr: fd.get('nameAr') + ' | لوكسورا',
           seoDescEn: fd.get('descEn'), seoDescAr: fd.get('descAr'), faqs: []
-        }).then(function () { toast('Product added and live on SSR website!'); renderProducts(v); });
+        }).then(function () { toast('Product added and live on SSR website!'); renderProducts(v); }).catch(function (err) { toast(err.message, true); });
       });
 
       var tog = v.querySelectorAll('.prod-toggle');
@@ -261,48 +326,85 @@
         tog[i].addEventListener('click', function () {
           var idx = parseInt(this.getAttribute('data-idx'), 10);
           list[idx].visible = !list[idx].visible;
-          api('/api/admin/products', 'PUT', list).then(function () { toast('Product visibility updated.'); renderProducts(v); });
+          api('/api/admin/products', 'PUT', list).then(function () { toast('Product visibility updated.'); renderProducts(v); }).catch(function (err) { toast(err.message, true); });
         });
       }
       var dels = v.querySelectorAll('.prod-del');
       for (var j = 0; j < dels.length; j++) {
         dels[j].addEventListener('click', function () {
           if (!confirm('Are you sure you want to delete this product?')) return;
-          api('/api/admin/products?id=' + encodeURIComponent(this.getAttribute('data-id')), 'DELETE').then(function () { toast('Product deleted.'); renderProducts(v); });
+          api('/api/admin/products?id=' + encodeURIComponent(this.getAttribute('data-id')), 'DELETE').then(function () { toast('Product deleted.'); renderProducts(v); }).catch(function (err) { toast(err.message, true); });
         });
       }
-    });
+    }).catch(function (err) { showTabError(v, err); });
   }
 
   function renderCategories(v) {
     api('/api/admin/categories').then(function (cats) {
+      var editIdx = -1;
       var rows = cats.map(function (c, idx) {
         return '<tr><td><strong>' + esc(c.nameEn) + '</strong><br><small>' + esc(c.nameAr) + '</small></td>' +
           '<td>/' + esc(c.slug) + '/</td><td>' + (c.subcategories ? c.subcategories.length : 0) + ' subcategories</td>' +
-          '<td><button class="adm-btn adm-btn-outline adm-btn-sm cat-vis" data-idx="' + idx + '">' + (c.visible ? 'Visible' : 'Hidden') + '</button></td></tr>';
+          '<td class="adm-actions"><button class="adm-btn adm-btn-navy adm-btn-sm cat-edit" data-idx="' + idx + '">Edit</button>' +
+          '<button class="adm-btn adm-btn-outline adm-btn-sm cat-vis" data-idx="' + idx + '">' + (c.visible ? 'Visible' : 'Hidden') + '</button>' +
+          '<button class="adm-btn adm-btn-danger adm-btn-sm cat-del" data-slug="' + esc(c.slug) + '">Delete</button></td></tr>';
       }).join('');
       v.innerHTML =
-        '<div class="adm-card"><h3>Add New Uniform Category</h3><form id="addCatForm" class="adm-form adm-grid-2">' +
+        '<div class="adm-card"><h3 id="catFormHeading">Add / Edit Uniform Category</h3><form id="addCatForm" class="adm-form adm-grid-2">' +
           '<label><span>English Category Title *</span><input name="nameEn" required></label>' +
           '<label><span>Arabic Category Title *</span><input name="nameAr" required dir="rtl"></label>' +
           '<label><span>URL Slug *</span><input name="slug" required placeholder="e.g. aviation-uniforms"></label>' +
           '<label><span>Hero Image Path</span><input name="heroImage" value="/assets/images/cat-company.jpg"></label>' +
           '<label><span>Short Intro (EN)</span><input name="shortEn" required></label>' +
           '<label><span>Short Intro (AR)</span><input name="shortAr" required dir="rtl"></label>' +
-          '<div style="grid-column:1/-1;"><button class="adm-btn adm-btn-gold" type="submit">Add Category</button></div>' +
+          '<div class="adm-actions" style="grid-column:1/-1;"><button class="adm-btn adm-btn-gold" id="catSubmitBtn" type="submit">Add Category</button><button class="adm-btn adm-btn-outline" id="catCancelEdit" type="button" hidden>Cancel Edit</button></div>' +
         '</form></div>' +
-        '<div class="adm-card"><h3>Active Categories (' + cats.length + ')</h3><table><thead><tr><th>Title</th><th>Slug</th><th>Subcategories</th><th>Status</th></tr></thead><tbody>' + rows + '</tbody></table></div>';
+        '<div class="adm-card"><h3>Active Categories (' + cats.length + ')</h3><table><thead><tr><th>Title</th><th>Slug</th><th>Subcategories</th><th>Actions</th></tr></thead><tbody>' + rows + '</tbody></table></div>';
 
-      document.getElementById('addCatForm').addEventListener('submit', function (e) {
+      var form = document.getElementById('addCatForm');
+      var cancelBtn = document.getElementById('catCancelEdit');
+      cancelBtn.addEventListener('click', function () {
+        editIdx = -1; form.reset(); form.slug.readOnly = false;
+        document.getElementById('catFormHeading').textContent = 'Add / Edit Uniform Category';
+        document.getElementById('catSubmitBtn').textContent = 'Add Category';
+        cancelBtn.setAttribute('hidden', '');
+      });
+
+      var edits = v.querySelectorAll('.cat-edit');
+      for (var k = 0; k < edits.length; k++) {
+        edits[k].addEventListener('click', function () {
+          editIdx = parseInt(this.getAttribute('data-idx'), 10);
+          var c = cats[editIdx];
+          form.nameEn.value = c.nameEn || ''; form.nameAr.value = c.nameAr || '';
+          form.slug.value = c.slug || ''; form.slug.readOnly = true;
+          form.heroImage.value = c.heroImage || '';
+          form.shortEn.value = c.shortEn || ''; form.shortAr.value = c.shortAr || '';
+          document.getElementById('catFormHeading').textContent = 'Editing Category: ' + (c.nameEn || '');
+          document.getElementById('catSubmitBtn').textContent = 'Save Category Changes';
+          cancelBtn.removeAttribute('hidden');
+        });
+      }
+
+      form.addEventListener('submit', function (e) {
         e.preventDefault();
         var fd = new FormData(e.target);
+        if (editIdx >= 0) {
+          var c = cats[editIdx];
+          c.nameEn = fd.get('nameEn'); c.nameAr = fd.get('nameAr');
+          c.heroImage = fd.get('heroImage');
+          c.shortEn = fd.get('shortEn'); c.shortAr = fd.get('shortAr');
+          c.introEn = fd.get('shortEn'); c.introAr = fd.get('shortAr');
+          api('/api/admin/categories', 'PUT', cats).then(function () { toast('Category updated!'); renderCategories(v); }).catch(function (err) { toast(err.message, true); });
+          return;
+        }
+        var cleanSlug = String(fd.get('slug')).toLowerCase().replace(/[^a-z0-9-]+/g, '-').replace(/^-|-$/g, '') || ('cat-' + Date.now());
         api('/api/admin/categories', 'POST', {
-          slug: fd.get('slug'), order: cats.length + 1, visible: true,
+          slug: cleanSlug, order: cats.length + 1, visible: true,
           nameEn: fd.get('nameEn'), nameAr: fd.get('nameAr'),
           shortEn: fd.get('shortEn'), shortAr: fd.get('shortAr'),
           introEn: fd.get('shortEn'), introAr: fd.get('shortAr'),
           heroImage: fd.get('heroImage'), subcategories: []
-        }).then(function () { toast('New category added!'); renderCategories(v); });
+        }).then(function () { toast('New category added!'); renderCategories(v); }).catch(function (err) { toast(err.message, true); });
       });
 
       var vis = v.querySelectorAll('.cat-vis');
@@ -310,10 +412,17 @@
         vis[i].addEventListener('click', function () {
           var idx = parseInt(this.getAttribute('data-idx'), 10);
           cats[idx].visible = !cats[idx].visible;
-          api('/api/admin/categories', 'PUT', cats).then(function () { toast('Category visibility updated.'); renderCategories(v); });
+          api('/api/admin/categories', 'PUT', cats).then(function () { toast('Category visibility updated.'); renderCategories(v); }).catch(function (err) { toast(err.message, true); });
         });
       }
-    });
+      var dels = v.querySelectorAll('.cat-del');
+      for (var j = 0; j < dels.length; j++) {
+        dels[j].addEventListener('click', function () {
+          if (!confirm('Delete this category?')) return;
+          api('/api/admin/categories?id=' + encodeURIComponent(this.getAttribute('data-slug')), 'DELETE').then(function () { toast('Category deleted.'); renderCategories(v); }).catch(function (err) { toast(err.message, true); });
+        });
+      }
+    }).catch(function (err) { showTabError(v, err); });
   }
 
   function renderHomepage(v) {
@@ -339,9 +448,9 @@
         hp.heroSubtitleAr = fd.get('heroSubtitleAr');
         hp.heroImage = fd.get('heroImage');
         hp.updatedUtc = new Date().toISOString();
-        api('/api/admin/homepage', 'PUT', hp).then(function () { toast('Homepage published live!'); });
+        api('/api/admin/homepage', 'PUT', hp).then(function () { toast('Homepage published live!'); }).catch(function (err) { toast(err.message, true); });
       });
-    });
+    }).catch(function (err) { showTabError(v, err); });
   }
 
   function renderPortfolio(v) {
@@ -370,7 +479,7 @@
         r.onload = function () {
           api('/api/admin/upload', 'POST', { base64: r.result, fileName: f.name, purpose: 'logo' }).then(function (res) {
             toast('Genuine logo uploaded and active: ' + res.url);
-          });
+          }).catch(function (err) { toast(err.message, true); });
         };
         r.readAsDataURL(f);
       });
@@ -386,7 +495,7 @@
               isGenuineProject: true, visible: true, titleEn: fd.get('titleEn'), titleAr: fd.get('titleAr'),
               category: 'corporate-uniforms', image: up.url, captionEn: 'Genuine approved customer project', captionAr: 'مشروع حقيقي معتمد من أعمال لوكسورا'
             });
-          }).then(function () { toast('Genuine project added to Portfolio!'); renderPortfolio(v); });
+          }).then(function () { toast('Genuine project added to Portfolio!'); renderPortfolio(v); }).catch(function (err) { toast(err.message, true); });
         };
         r.readAsDataURL(f);
       });
@@ -395,10 +504,10 @@
       for (var i = 0; i < dels.length; i++) {
         dels[i].addEventListener('click', function () {
           if (!confirm('Remove this portfolio item?')) return;
-          api('/api/admin/portfolio?id=' + encodeURIComponent(this.getAttribute('data-id')), 'DELETE').then(function () { renderPortfolio(v); });
+          api('/api/admin/portfolio?id=' + encodeURIComponent(this.getAttribute('data-id')), 'DELETE').then(function () { renderPortfolio(v); }).catch(function (err) { toast(err.message, true); });
         });
       }
-    });
+    }).catch(function (err) { showTabError(v, err); });
   }
 
   function renderTestimonials(v) {
@@ -424,30 +533,30 @@
         api('/api/admin/testimonials', 'POST', {
           customerName: fd.get('customerName'), companyName: fd.get('companyName'),
           quoteEn: fd.get('quoteEn'), quoteAr: fd.get('quoteAr'), status: 'pending'
-        }).then(function () { toast('Testimonial saved as pending approval.'); renderTestimonials(v); });
+        }).then(function () { toast('Testimonial saved as pending approval.'); renderTestimonials(v); }).catch(function (err) { toast(err.message, true); });
       });
       var apps = v.querySelectorAll('.tm-app');
       for (var i = 0; i < apps.length; i++) {
         apps[i].addEventListener('click', function () {
           list[parseInt(this.getAttribute('data-idx'), 10)].status = 'approved';
-          api('/api/admin/testimonials', 'PUT', list).then(function () { toast('Testimonial approved and live!'); renderTestimonials(v); });
+          api('/api/admin/testimonials', 'PUT', list).then(function () { toast('Testimonial approved and live!'); renderTestimonials(v); }).catch(function (err) { toast(err.message, true); });
         });
       }
       var rejs = v.querySelectorAll('.tm-rej');
       for (var r = 0; r < rejs.length; r++) {
         rejs[r].addEventListener('click', function () {
           list[parseInt(this.getAttribute('data-idx'), 10)].status = 'rejected';
-          api('/api/admin/testimonials', 'PUT', list).then(function () { toast('Testimonial marked rejected.'); renderTestimonials(v); });
+          api('/api/admin/testimonials', 'PUT', list).then(function () { toast('Testimonial marked rejected.'); renderTestimonials(v); }).catch(function (err) { toast(err.message, true); });
         });
       }
       var dels = v.querySelectorAll('.tm-del');
       for (var j = 0; j < dels.length; j++) {
         dels[j].addEventListener('click', function () {
           if (!confirm('Delete testimonial?')) return;
-          api('/api/admin/testimonials?id=' + encodeURIComponent(this.getAttribute('data-id')), 'DELETE').then(function () { renderTestimonials(v); });
+          api('/api/admin/testimonials?id=' + encodeURIComponent(this.getAttribute('data-id')), 'DELETE').then(function () { renderTestimonials(v); }).catch(function (err) { toast(err.message, true); });
         });
       }
-    });
+    }).catch(function (err) { showTabError(v, err); });
   }
 
   function renderBlog(v) {
@@ -469,7 +578,7 @@
       document.getElementById('blogForm').addEventListener('submit', function (e) {
         e.preventDefault();
         var fd = new FormData(e.target);
-        var slug = String(fd.get('titleEn')).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+        var slug = String(fd.get('titleEn')).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || ('article-' + Date.now());
         api('/api/admin/blog', 'POST', {
           slug: slug, status: 'pending_approval', aiGenerated: false, date: new Date().toISOString().slice(0, 10),
           category: 'corporate-uniforms', image: '/assets/images/generated/blog-fabric-guide.jpg',
@@ -478,7 +587,7 @@
           contentEn: fd.get('contentEn'), contentAr: fd.get('contentAr'),
           seoTitleEn: fd.get('titleEn') + ' | LUXURA', seoTitleAr: fd.get('titleAr') + ' | لوكسورا',
           seoDescEn: String(fd.get('contentEn')).slice(0, 150), seoDescAr: String(fd.get('contentAr')).slice(0, 150), faqs: []
-        }).then(function () { toast('Saved to approval queue.'); renderBlog(v); });
+        }).then(function () { toast('Saved to approval queue.'); renderBlog(v); }).catch(function (err) { toast(err.message, true); });
       });
 
       var pubs = v.querySelectorAll('.bl-pub');
@@ -486,17 +595,17 @@
         pubs[i].addEventListener('click', function () {
           var idx = parseInt(this.getAttribute('data-idx'), 10);
           list[idx].status = list[idx].status === 'published' ? 'pending_approval' : 'published';
-          api('/api/admin/blog', 'PUT', list).then(function () { toast('Blog publishing status updated.'); renderBlog(v); });
+          api('/api/admin/blog', 'PUT', list).then(function () { toast('Blog publishing status updated.'); renderBlog(v); }).catch(function (err) { toast(err.message, true); });
         });
       }
       var dels = v.querySelectorAll('.bl-del');
       for (var j = 0; j < dels.length; j++) {
         dels[j].addEventListener('click', function () {
           if (!confirm('Delete this article?')) return;
-          api('/api/admin/blog?id=' + encodeURIComponent(this.getAttribute('data-id')), 'DELETE').then(function () { renderBlog(v); });
+          api('/api/admin/blog?id=' + encodeURIComponent(this.getAttribute('data-id')), 'DELETE').then(function () { renderBlog(v); }).catch(function (err) { toast(err.message, true); });
         });
       }
-    });
+    }).catch(function (err) { showTabError(v, err); });
   }
 
   function renderSocial(v) {
@@ -505,7 +614,7 @@
         return '<tr><td>' + esc(s.date) + '<br><span class="adm-tag">' + esc(s.platform) + '</span></td>' +
           '<td><strong>' + esc(s.theme) + '</strong><br><small>' + esc(s.captionEn) + '</small><br><small dir="rtl">' + esc(s.captionAr) + '</small><br><code>' + esc(s.hashtags) + '</code></td>' +
           '<td><span class="adm-tag ' + (s.status === 'approved' ? 'ok' : 'pending') + '">' + esc(s.status) + '</span><br><small>' + esc(s.publishNote || '') + '</small></td>' +
-          '<td class="adm-actions"><button class="adm-btn adm-btn-gold adm-btn-sm soc-app" data-idx="' + idx + '">Approve</button><button class="adm-btn adm-btn-outline adm-btn-sm soc-copy" data-idx="' + idx + '">Copy Post</button></td></tr>';
+          '<td class="adm-actions"><button class="adm-btn adm-btn-gold adm-btn-sm soc-app" data-idx="' + idx + '">Approve</button><button class="adm-btn adm-btn-outline adm-btn-sm soc-copy" data-idx="' + idx + '">Copy Post</button><button class="adm-btn adm-btn-danger adm-btn-sm soc-del" data-id="' + esc(s.id) + '">Delete</button></td></tr>';
       }).join('');
       v.innerHTML =
         '<div class="adm-card"><h3>LUXURA SOCIAL MEDIA MANAGEMENT — Schedule New Post</h3>' +
@@ -527,14 +636,14 @@
           date: fd.get('date'), platform: fd.get('platform'), theme: fd.get('theme'), status: 'draft',
           captionEn: fd.get('captionEn'), captionAr: fd.get('captionAr'), hashtags: fd.get('hashtags'),
           image: '/assets/images/generated/hero-luxura.jpg', publishNote: 'Manual export ready (requires official API token for auto-publish)'
-        }).then(function () { toast('Added to social calendar.'); renderSocial(v); });
+        }).then(function () { toast('Added to social calendar.'); renderSocial(v); }).catch(function (err) { toast(err.message, true); });
       });
 
       var apps = v.querySelectorAll('.soc-app');
       for (var i = 0; i < apps.length; i++) {
         apps[i].addEventListener('click', function () {
           list[parseInt(this.getAttribute('data-idx'), 10)].status = 'approved';
-          api('/api/admin/social', 'PUT', list).then(function () { toast('Post approved for publishing.'); renderSocial(v); });
+          api('/api/admin/social', 'PUT', list).then(function () { toast('Post approved for publishing.'); renderSocial(v); }).catch(function (err) { toast(err.message, true); });
         });
       }
       var copies = v.querySelectorAll('.soc-copy');
@@ -549,7 +658,14 @@
           }
         });
       }
-    });
+      var dels = v.querySelectorAll('.soc-del');
+      for (var d = 0; d < dels.length; d++) {
+        dels[d].addEventListener('click', function () {
+          if (!confirm('Delete this scheduled post?')) return;
+          api('/api/admin/social?id=' + encodeURIComponent(this.getAttribute('data-id')), 'DELETE').then(function () { toast('Post deleted.'); renderSocial(v); }).catch(function (err) { toast(err.message, true); });
+        });
+      }
+    }).catch(function (err) { showTabError(v, err); });
   }
 
   function renderDailyQuotes(v) {
@@ -560,7 +676,7 @@
       var rows = list.map(function (q, idx) {
         return '<tr><td>' + esc(q.topic) + '<br><small>' + esc(q.date) + '</small><br><span class="adm-tag ' + (q.status === 'approved' ? 'ok' : 'pending') + '">' + esc(q.status || 'draft') + '</span></td>' +
           '<td dir="rtl">' + esc(q.textAr) + '<br><span dir="ltr">' + esc(q.textEn) + '</span></td>' +
-          '<td class="adm-actions"><button class="adm-btn adm-btn-navy adm-btn-sm qt-render" data-idx="' + idx + '">Preview</button><button class="adm-btn adm-btn-gold adm-btn-sm qt-app" data-idx="' + idx + '">Approve</button></td></tr>';
+          '<td class="adm-actions"><button class="adm-btn adm-btn-navy adm-btn-sm qt-render" data-idx="' + idx + '">Preview</button><button class="adm-btn adm-btn-gold adm-btn-sm qt-app" data-idx="' + idx + '">Approve</button><button class="adm-btn adm-btn-danger adm-btn-sm qt-del" data-id="' + esc(q.id) + '">Delete</button></td></tr>';
       }).join('');
       v.innerHTML =
         '<div class="adm-grid-2">' +
@@ -597,7 +713,7 @@
       document.getElementById('btnGenQt').addEventListener('click', function () {
         api('/api/admin/quotes/generate', 'POST', { topic: document.getElementById('qtTopic').value }).then(function () {
           toast('New bilingual quote generated!'); renderDailyQuotes(v);
-        });
+        }).catch(function (err) { toast(err.message, true); });
       });
       var rbs = v.querySelectorAll('.qt-render');
       for (var i = 0; i < rbs.length; i++) {
@@ -607,7 +723,14 @@
       for (var a = 0; a < apps.length; a++) {
         apps[a].addEventListener('click', function () {
           list[parseInt(this.getAttribute('data-idx'), 10)].status = 'approved';
-          api('/api/admin/quotes', 'PUT', list).then(function () { toast('Daily quote approved!'); renderDailyQuotes(v); });
+          api('/api/admin/quotes', 'PUT', list).then(function () { toast('Daily quote approved!'); renderDailyQuotes(v); }).catch(function (err) { toast(err.message, true); });
+        });
+      }
+      var dels = v.querySelectorAll('.qt-del');
+      for (var d = 0; d < dels.length; d++) {
+        dels[d].addEventListener('click', function () {
+          if (!confirm('Delete this quote?')) return;
+          api('/api/admin/quotes?id=' + encodeURIComponent(this.getAttribute('data-id')), 'DELETE').then(function () { toast('Quote deleted.'); renderDailyQuotes(v); }).catch(function (err) { toast(err.message, true); });
         });
       }
       document.getElementById('btnDlQt').addEventListener('click', function () {
@@ -616,7 +739,7 @@
         dl.href = document.getElementById('qtCanvas').toDataURL('image/png');
         dl.click();
       });
-    });
+    }).catch(function (err) { showTabError(v, err); });
   }
 
   function renderSeo(v) {
@@ -642,31 +765,31 @@
         api('/api/admin/seo/audit').then(function (a) {
           document.getElementById('auditOutput').innerHTML = '<p><strong>Checked:</strong> ' + a.checkedCategories + ' categories, ' + a.checkedProducts + ' products, ' + a.checkedBlogs + ' blogs. Missing images: ' + a.missingImages + '</p>' +
             (a.issues.length ? '<ul>' + a.issues.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' : '<p class="adm-tag ok">Zero technical issues found!</p>');
-        });
+        }).catch(function (err) { toast(err.message, true); });
       });
       document.getElementById('redirForm').addEventListener('submit', function (e) {
         e.preventDefault();
         var fd = new FormData(e.target);
         redirects.push({ from: fd.get('from'), to: fd.get('to'), code: parseInt(fd.get('code'), 10) });
         seo.redirects = redirects;
-        api('/api/admin/seo', 'PUT', seo).then(function () { toast('Redirect added.'); renderSeo(v); });
+        api('/api/admin/seo', 'PUT', seo).then(function () { toast('Redirect added.'); renderSeo(v); }).catch(function (err) { toast(err.message, true); });
       });
       var rdels = v.querySelectorAll('.redir-del');
       for (var d = 0; d < rdels.length; d++) {
         rdels[d].addEventListener('click', function () {
           redirects.splice(parseInt(this.getAttribute('data-idx'), 10), 1);
           seo.redirects = redirects;
-          api('/api/admin/seo', 'PUT', seo).then(function () { toast('Redirect removed.'); renderSeo(v); });
+          api('/api/admin/seo', 'PUT', seo).then(function () { toast('Redirect removed.'); renderSeo(v); }).catch(function (err) { toast(err.message, true); });
         });
       }
       var chks = v.querySelectorAll('.gbp-chk');
       for (var i = 0; i < chks.length; i++) {
         chks[i].addEventListener('change', function () {
           settings.gbpChecklist[parseInt(this.getAttribute('data-idx'), 10)].done = this.checked;
-          api('/api/admin/settings', 'PUT', settings).then(function () { toast('GBP checklist updated.'); });
+          api('/api/admin/settings', 'PUT', settings).then(function () { toast('GBP checklist updated.'); }).catch(function (err) { toast(err.message, true); });
         });
       }
-    });
+    }).catch(function (err) { showTabError(v, err); });
   }
 
   function renderLocations(v) {
@@ -682,10 +805,10 @@
       for (var i = 0; i < boxes.length; i++) {
         boxes[i].addEventListener('change', function () {
           cities[parseInt(this.getAttribute('data-idx'), 10)].enabled = this.checked;
-          api('/api/admin/settings', 'PUT', settings).then(function () { toast('City coverage updated.'); });
+          api('/api/admin/settings', 'PUT', settings).then(function () { toast('City coverage updated.'); }).catch(function (err) { toast(err.message, true); });
         });
       }
-    });
+    }).catch(function (err) { showTabError(v, err); });
   }
 
   function renderResearch(v) {
@@ -699,7 +822,7 @@
           '<p><strong>Arabic Tabuk Keywords:</strong> ' + (mr.tabukKeywordsAr || []).map(esc).join(' • ') + '</p>' +
           '<p><strong>English Tabuk Keywords:</strong> ' + (mr.tabukKeywordsEn || []).map(esc).join(' • ') + '</p></div>' +
         '<div class="adm-card"><h3>Competitor Intelligence (Verified Sources vs AI Opportunities)</h3><div class="adm-table-wrap"><table><thead><tr><th>Competitor & Source</th><th>Services</th><th>Verified Strengths / Gaps</th><th>AI Recommendation</th></tr></thead><tbody>' + comps + '</tbody></table></div></div>';
-    });
+    }).catch(function (err) { showTabError(v, err); });
   }
 
   function renderAgents(v) {
@@ -724,7 +847,7 @@
         runs[i].addEventListener('click', function () {
           api('/api/admin/agents/run', 'POST', { agentId: this.getAttribute('data-id') }).then(function () {
             toast('AI Agent audit completed and added to Owner Approval Queue.'); renderAgents(v);
-          });
+          }).catch(function (err) { toast(err.message, true); });
         });
       }
       var acts = v.querySelectorAll('.prop-act');
@@ -732,10 +855,10 @@
         acts[j].addEventListener('click', function () {
           api('/api/admin/agents/proposal', 'POST', { id: this.getAttribute('data-id'), status: this.getAttribute('data-st') }).then(function () {
             toast('Proposal decision saved.'); renderAgents(v);
-          });
+          }).catch(function (err) { toast(err.message, true); });
         });
       }
-    });
+    }).catch(function (err) { showTabError(v, err); });
   }
 
   function renderAnalytics(v) {
@@ -764,9 +887,9 @@
           aiProvider: fd.get('aiProvider'), aiEndpoint: fd.get('aiEndpoint'),
           aiModel: fd.get('aiModel'), aiApiKey: fd.get('aiApiKey')
         });
-        api('/api/admin/settings', 'PUT', settings).then(function () { toast('Integrations saved securely.'); });
+        api('/api/admin/settings', 'PUT', settings).then(function () { toast('Integrations saved securely.'); }).catch(function (err) { toast(err.message, true); });
       });
-    });
+    }).catch(function (err) { showTabError(v, err); });
   }
 
   function renderSettings(v) {
@@ -789,38 +912,41 @@
         s.whatsappUrl = 'https://wa.me/' + fd.get('whatsappNumber');
         s.callUrl = 'tel:' + String(fd.get('mobile')).replace(/\s+/g, '');
         s.showPrices = fd.get('showPrices') === 'true';
-        api('/api/admin/settings', 'PUT', s).then(function () { toast('Central settings saved across entire website!'); });
+        api('/api/admin/settings', 'PUT', s).then(function () { toast('Central settings saved across entire website!'); }).catch(function (err) { toast(err.message, true); });
       });
-    });
+    }).catch(function (err) { showTabError(v, err); });
   }
 
   function renderSecurity(v) {
-    Promise.all([api('/api/admin/backups'), api('/api/admin/users').catch(function () { return []; })]).then(function (res) {
-      var backups = res[0].backups || [], users = res[1] || [];
+    Promise.all([api('/api/admin/backups'), api('/api/admin/users').catch(function () { return null; })]).then(function (res) {
+      var backups = res[0].backups || [], users = res[1];
+      var isOwner = Array.isArray(users);
       var bkRows = backups.map(function (b) {
         return '<tr><td>' + esc(b.filename) + '</td><td>' + Math.round(b.sizeBytes / 1024) + ' KB</td><td>' + esc(b.createdUtc) + '</td>' +
-          '<td><button class="adm-btn adm-btn-outline adm-btn-sm bk-rest" data-f="' + esc(b.filename) + '">Restore</button></td></tr>';
+          '<td>' + (state.user && state.user.role === 'Owner' ? '<button class="adm-btn adm-btn-outline adm-btn-sm bk-rest" data-f="' + esc(b.filename) + '">Restore</button>' : '<span class="adm-muted">Owner only</span>') + '</td></tr>';
       }).join('');
-      var usrRows = users.map(function (u) {
+      var usrRows = isOwner ? users.map(function (u) {
         return '<tr><td>' + esc(u.username) + '</td><td>' + esc(u.displayName) + '</td><td>' + esc(u.role) + '</td></tr>';
-      }).join('');
+      }).join('') : '<tr><td colspan="3">Owner access required to manage users.</td></tr>';
       v.innerHTML =
         '<div class="adm-grid-2">' +
           '<div class="adm-card"><h3>Change Your Password</h3><form id="pwForm" class="adm-form"><label><span>Current Password</span><input type="password" name="cur" required></label><label><span>New Password (min 8 chars)</span><input type="password" name="nxt" required minlength="8"></label><button type="submit" class="adm-btn adm-btn-gold">Update Password</button></form></div>' +
           '<div class="adm-card"><h3>Backups & Rollback</h3><button type="button" id="btnCreateBk" class="adm-btn adm-btn-navy">Create Full Database Backup (ZIP)</button><table style="margin-top:.8rem;"><thead><tr><th>Archive</th><th>Size</th><th>Created</th><th>Action</th></tr></thead><tbody>' + (bkRows || '<tr><td colspan="4">No backups yet.</td></tr>') + '</tbody></table></div>' +
         '</div>' +
         '<div class="adm-card"><h3>User Management (Owner Only)</h3>' +
-          '<form id="newUserForm" class="adm-actions" style="margin-bottom:1rem;"><input name="username" placeholder="Username" required style="max-width:160px;"><input name="displayName" placeholder="Display Name" required style="max-width:180px;"><input type="password" name="password" placeholder="Min 8 chars" required minlength="8" style="max-width:160px;"><select name="role" style="max-width:130px;"><option value="Editor">Editor</option><option value="Sales">Sales</option><option value="Owner">Owner</option></select><button type="submit" class="adm-btn adm-btn-gold">Add User</button></form>' +
-          '<table><thead><tr><th>Username</th><th>Display Name</th><th>Role</th></tr></thead><tbody>' + (usrRows || '<tr><td colspan="3">Owner access required to list users.</td></tr>') + '</tbody></table></div>';
+          (isOwner ? '<form id="newUserForm" class="adm-actions" style="margin-bottom:1rem;"><input name="username" placeholder="Username" required style="max-width:160px;"><input name="displayName" placeholder="Display Name" required style="max-width:180px;"><input type="password" name="password" placeholder="Min 8 chars" required minlength="8" style="max-width:160px;"><select name="role" style="max-width:130px;"><option value="Editor">Editor</option><option value="Sales">Sales</option><option value="Owner">Owner</option></select><button type="submit" class="adm-btn adm-btn-gold">Add User</button></form>' : '') +
+          '<table><thead><tr><th>Username</th><th>Display Name</th><th>Role</th></tr></thead><tbody>' + usrRows + '</tbody></table></div>';
 
-      document.getElementById('newUserForm').addEventListener('submit', function (e) {
-        e.preventDefault();
-        var fd = new FormData(e.target);
-        api('/api/admin/users', 'POST', { username: fd.get('username'), displayName: fd.get('displayName'), password: fd.get('password'), role: fd.get('role') }).then(function () {
-          toast('New user created!'); renderSecurity(v);
-        }).catch(function (err) { toast(err.message, true); });
-      });
-
+      var nuForm = document.getElementById('newUserForm');
+      if (nuForm) {
+        nuForm.addEventListener('submit', function (e) {
+          e.preventDefault();
+          var fd = new FormData(e.target);
+          api('/api/admin/users', 'POST', { username: fd.get('username'), displayName: fd.get('displayName'), password: fd.get('password'), role: fd.get('role') }).then(function () {
+            toast('New user created!'); renderSecurity(v);
+          }).catch(function (err) { toast(err.message, true); });
+        });
+      }
       document.getElementById('pwForm').addEventListener('submit', function (e) {
         e.preventDefault();
         var fd = new FormData(e.target);
@@ -829,16 +955,16 @@
         }).catch(function (err) { toast(err.message, true); });
       });
       document.getElementById('btnCreateBk').addEventListener('click', function () {
-        api('/api/admin/backups/create', 'POST', {}).then(function () { toast('Backup archive created!'); renderSecurity(v); });
+        api('/api/admin/backups/create', 'POST', {}).then(function () { toast('Backup archive created!'); renderSecurity(v); }).catch(function (err) { toast(err.message, true); });
       });
       var rbs = v.querySelectorAll('.bk-rest');
       for (var i = 0; i < rbs.length; i++) {
         rbs[i].addEventListener('click', function () {
           if (!confirm('Restore database from ' + this.getAttribute('data-f') + '? A pre-restore snapshot will be created automatically.')) return;
-          api('/api/admin/backups/restore', 'POST', { filename: this.getAttribute('data-f') }).then(function () { toast('Backup restored!'); });
+          api('/api/admin/backups/restore', 'POST', { filename: this.getAttribute('data-f') }).then(function () { toast('Backup restored!'); }).catch(function (err) { toast(err.message, true); });
         });
       }
-    });
+    }).catch(function (err) { showTabError(v, err); });
   }
 
   checkSession();

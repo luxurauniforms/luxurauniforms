@@ -16,6 +16,7 @@
 }
 
 *, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
 html { scroll-behavior: smooth; overflow-x: clip; }
 body {
   margin: 0;
@@ -81,6 +82,15 @@ p { margin: 0 0 1rem; color: var(--muted); }
 }
 .lux-topbar-links { display: flex; gap: 1rem; align-items: center; flex-wrap: wrap; }
 .lux-topbar-links a:hover { color: var(--gold-soft); }
+.lux-phone-ltr,
+.lux-topbar-links a[href^="tel:"],
+.lux-cta-actions a[href^="tel:"],
+.lux-contact-list a[href^="tel:"],
+input[type="tel"] {
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+html[dir="rtl"] input[type="tel"] { text-align: right; }
 .lux-admin-link {
   padding: .15rem .55rem;
   border: 1px solid rgba(232, 206, 139, .45);

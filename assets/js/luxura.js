@@ -1,6 +1,33 @@
 (function () {
   var lang = document.body.getAttribute('data-lang') || 'ar';
 
+  // Ensure phone numbers always render left-to-right on Arabic RTL pages
+  if (lang === 'ar') {
+    var telLinks = document.querySelectorAll('a[href^="tel:"]');
+    for (var tl = 0; tl < telLinks.length; tl++) {
+      var aEl = telLinks[tl];
+      var txtVal = aEl.textContent || '';
+      if (/\+\d/.test(txtVal) && !aEl.querySelector('[dir="ltr"]')) {
+        if (/^\s*\+[\d\s()-]+\s*$/.test(txtVal)) {
+          aEl.setAttribute('dir', 'ltr');
+        } else {
+          aEl.innerHTML = aEl.innerHTML.replace(/(\+\d[\d\s()-]{6,}\d)/g, '<bdi dir="ltr">$1</bdi>');
+        }
+      }
+    }
+    var proseNodes = document.querySelectorAll('.lux-faq-item p, .lux-section p');
+    for (var pn = 0; pn < proseNodes.length; pn++) {
+      var pEl = proseNodes[pn];
+      if (pEl.innerHTML.indexOf('+966') >= 0 && !pEl.querySelector('[dir="ltr"]')) {
+        pEl.innerHTML = pEl.innerHTML.replace(/(\+\d[\d\s()-]{6,}\d)/g, '<bdi dir="ltr">$1</bdi>');
+      }
+    }
+    var telInputs = document.querySelectorAll('input[type="tel"]');
+    for (var ti = 0; ti < telInputs.length; ti++) {
+      telInputs[ti].setAttribute('dir', 'ltr');
+    }
+  }
+
   // Mega-menu keyboard & click toggle
   var megaItem = document.querySelector('.lux-mega-item');
   var megaBtn = document.querySelector('.lux-mega-trigger');
@@ -106,27 +133,37 @@
         return waBase + '?text=' + encodeURIComponent(txt);
       }
 
-      function showStaticSuccess() {
+      function showStaticSuccess(hasFile) {
         submitBtn.disabled = false;
         resBox.removeAttribute('hidden');
         resBox.className = 'lux-form-result';
         var waLink = buildWhatsAppFallbackUrl();
         var msg = lang === 'ar'
-          ? 'تم تجهيز طلب عرض السعر بنجاح! اضغط على الزر أدناه لإرسال التفاصيل مباشرة إلى فريق لوكسورا عبر واتساب (+966 53 537 7030):'
+          ? 'تم تجهيز طلب عرض السعر بنجاح! اضغط على الزر أدناه لإرسال التفاصيل مباشرة إلى فريق لوكسورا عبر واتساب (<bdi dir="ltr">+966 53 537 7030</bdi>):'
           : 'Your quotation details are ready! Click below to send them directly to the LUXURA team via WhatsApp (+966 53 537 7030):';
+        if (hasFile) {
+          msg += lang === 'ar'
+            ? ' (ملاحظة: يرجى إرفاق ملف الشعار مباشرة داخل محادثة الواتساب.)'
+            : ' (Note: Please attach your logo file directly inside the WhatsApp chat.)';
+        }
         resBox.innerHTML = '<strong>' + msg + '</strong><br><a class="lux-btn lux-btn-navy lux-btn-sm" style="margin-top:.6rem;" target="_blank" rel="noopener" href="' + waLink + '">' +
           (lang === 'ar' ? 'إرسال الطلب عبر واتساب الآن' : 'Send Quote on WhatsApp Now') + '</a>';
       }
 
-      function sendPayload() {
+      function sendPayload(hasFile) {
         fetch('/api/enquiries', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(payload)
         })
           .then(function (r) {
-            if (r.status === 404 || r.status === 405) { showStaticSuccess(); return null; }
-            return r.json().then(function (j) { return { ok: r.ok, data: j }; });
+            if (r.status === 404 || r.status === 405) { showStaticSuccess(hasFile); return null; }
+            return r.text().then(function (txt) {
+              var j = null;
+              try { j = txt ? JSON.parse(txt) : null; } catch (ex) { j = null; }
+              if (!j && !r.ok) { showStaticSuccess(hasFile); return null; }
+              return { ok: r.ok, data: j || {} };
+            });
           })
           .then(function (resp) {
             if (!resp) return;
@@ -146,20 +183,41 @@
             }
           })
           .catch(function () {
-            showStaticSuccess();
+            showStaticSuccess(hasFile);
           });
       }
 
       if (file) {
+        if (file.size > 8 * 1024 * 1024) {
+          submitBtn.disabled = false;
+          resBox.removeAttribute('hidden');
+          resBox.className = 'lux-form-result error';
+          resBox.textContent = lang === 'ar' ? 'حجم ملف الشعار يتجاوز 8 ميجابايت.' : 'Logo file exceeds the 8MB limit.';
+          return;
+        }
+        var extOk = /\.(png|jpe?g|webp|svg|pdf)$/i.test(file.name);
+        if (!extOk) {
+          submitBtn.disabled = false;
+          resBox.removeAttribute('hidden');
+          resBox.className = 'lux-form-result error';
+          resBox.textContent = lang === 'ar' ? 'صيغة الملف غير مدعومة (المسموح: PNG, JPG, WEBP, SVG, PDF).' : 'Unsupported file type (allowed: PNG, JPG, WEBP, SVG, PDF).';
+          return;
+        }
         var reader = new FileReader();
         reader.onload = function () {
           payload.logoBase64 = reader.result;
           payload.logoFileName = file.name;
-          sendPayload();
+          sendPayload(true);
+        };
+        reader.onerror = function () {
+          submitBtn.disabled = false;
+          resBox.removeAttribute('hidden');
+          resBox.className = 'lux-form-result error';
+          resBox.textContent = lang === 'ar' ? 'تعذر قراءة ملف الشعار.' : 'Could not read logo file.';
         };
         reader.readAsDataURL(file);
       } else {
-        sendPayload();
+        sendPayload(false);
       }
     });
   }
@@ -218,13 +276,14 @@
         var mobile = document.body.getAttribute('data-mobile') || '+966 53 537 7030';
         var asksPrice = /price|cost|how much|discount|سعر|كم|تكلفة|خصم/i.test(q);
         var replyText;
+        var ltrMobile = '\u2066' + mobile + '\u2069';
         if (asksPrice) {
           replyText = isArMsg
-            ? 'تحدد الأسعار ومدة التنفيذ في لوكسورا بناءً على نوع الزي، القماش، الكمية، وتفاصيل التطريز. تواصل معنا عبر الواتساب (' + mobile + ') أو نموذج عرض السعر للحصول على تسعيرة رسمية.'
+            ? 'تحدد الأسعار ومدة التنفيذ في لوكسورا بناءً على نوع الزي، القماش، الكمية، وتفاصيل التطريز. تواصل معنا عبر الواتساب (' + ltrMobile + ') أو نموذج عرض السعر للحصول على تسعيرة رسمية.'
             : 'LUXURA quotations depend on garment model, fabric, quantity, and embroidery details. Message us on WhatsApp (' + mobile + ') or submit the Request a Quote form for an official quotation.';
         } else {
           replyText = isArMsg
-            ? 'أهلاً بك في لوكسورا للزي الموحد والتطريز (تبوك، السعودية). نوفر أزياء الشركات والثوب السعودي المؤسسي، المطاعم والكافيهات، الشيف، الفنادق، الزي الطبي، المدارس والجامعات، الملابس الصناعية والأمنية، التطريز الإلكتروني، ومنتجات التخرج. تواصل مباشرة عبر الواتساب: ' + mobile
+            ? 'أهلاً بك في لوكسورا للزي الموحد والتطريز (تبوك، السعودية). نوفر أزياء الشركات والثوب السعودي المؤسسي، المطاعم والكافيهات، الشيف، الفنادق، الزي الطبي، المدارس والجامعات، الملابس الصناعية والأمنية، التطريز الإلكتروني، ومنتجات التخرج. تواصل مباشرة عبر الواتساب: ' + ltrMobile
             : 'Welcome to LUXURA UNIFORMS AND EMBROIDERY (Tabuk, Saudi Arabia). We manufacture corporate wear & Saudi thobes, restaurant/cafe uniforms, chef wear, hotel attire, medical scrubs, school/university uniforms, industrial workwear, computerized embroidery, and graduation stoles/caps. Chat on WhatsApp: ' + mobile;
         }
         return {
@@ -250,10 +309,12 @@
     });
   }
 
-  // Click tracking (WhatsApp & Call)
+  // Click tracking (WhatsApp & Call) - skip on static hosts without backend API
+  var isStaticHost = /(?:^|\.)luxurauniform\.com$/i.test(window.location.hostname) || /\.github\.io$/i.test(window.location.hostname);
   var tracks = document.querySelectorAll('[data-track]');
   for (var t = 0; t < tracks.length; t++) {
     tracks[t].addEventListener('click', function () {
+      if (isStaticHost) return;
       var kind = this.getAttribute('data-track');
       var ev = kind === 'whatsapp' ? 'whatsapp_click' : 'call_click';
       var payload = JSON.stringify({ event: ev });

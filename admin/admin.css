@@ -11,7 +11,9 @@
 }
 * { box-sizing: border-box; }
 body { margin: 0; font-family: 'Inter', 'Cairo', system-ui, sans-serif; background: var(--ivory); color: var(--ink); }
+[hidden] { display: none !important; }
 .adm-login-wrap { min-height: 100vh; display: grid; place-items: center; padding: 1.5rem; background: linear-gradient(135deg, var(--navy) 0%, #193252 100%); }
+.adm-login-wrap[hidden] { display: none; }
 .adm-login-card { width: min(440px, 100%); background: var(--white); border-radius: 16px; padding: 2rem; box-shadow: 0 24px 60px rgba(0,0,0,.28); }
 .adm-login-card h1 { font-size: 1.35rem; margin: 1rem 0 .4rem; color: var(--navy); }
 .adm-login-card p { font-size: .9rem; color: var(--muted); }
