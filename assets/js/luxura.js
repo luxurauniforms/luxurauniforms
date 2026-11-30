@@ -1,7 +1,8 @@
 (function () {
   var lang = document.body.getAttribute('data-lang') || 'ar';
+  var isStaticHost = /(?:^|\.)luxurauniform\.com$/i.test(window.location.hostname) || /\.github\.io$/i.test(window.location.hostname) || window.location.protocol === 'file:';
 
-  // Remove public Admin links for security (owner accesses /admin/ directly)
+  // Remove any legacy public Admin links; private owner console runs locally at /lux-owner-portal/
   var admLinks = document.querySelectorAll('.lux-admin-link, a[href="/admin/"]');
   for (var al = 0; al < admLinks.length; al++) {
     if (admLinks[al].parentNode) admLinks[al].parentNode.removeChild(admLinks[al]);
@@ -150,9 +151,10 @@
         resBox.removeAttribute('hidden');
         resBox.className = 'lux-form-result';
         var waLink = buildWhatsAppFallbackUrl();
+        var dispMobile = document.body.getAttribute('data-mobile') || '+966 53 537 7030';
         var msg = lang === 'ar'
-          ? 'تم تجهيز طلب عرض السعر بنجاح! اضغط على الزر أدناه لإرسال التفاصيل مباشرة إلى فريق لوكسورا عبر واتساب (<bdi dir="ltr">+966 53 537 7030</bdi>):'
-          : 'Your quotation details are ready! Click below to send them directly to the LUXURA team via WhatsApp (+966 53 537 7030):';
+          ? 'تم تجهيز طلب عرض السعر بنجاح! اضغط على الزر أدناه لإرسال التفاصيل مباشرة إلى فريق لوكسورا عبر واتساب (<bdi dir="ltr">' + dispMobile + '</bdi>):'
+          : 'Your quotation details are ready! Click below to send them directly to the LUXURA team via WhatsApp (' + dispMobile + '):';
         if (hasFile) {
           msg += lang === 'ar'
             ? ' (ملاحظة: يرجى إرفاق ملف الشعار مباشرة داخل محادثة الواتساب.)'
@@ -163,6 +165,7 @@
       }
 
       function sendPayload(hasFile) {
+        if (isStaticHost) { showStaticSuccess(hasFile); return; }
         fetch('/api/enquiries', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -305,6 +308,11 @@
         };
       }
 
+      if (isStaticHost) {
+        appendAiReply(offlineGroundedReply(text));
+        return;
+      }
+
       fetch('/api/ai/chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -322,7 +330,6 @@
   }
 
   // Click tracking (WhatsApp & Call) - skip on static hosts without backend API
-  var isStaticHost = /(?:^|\.)luxurauniform\.com$/i.test(window.location.hostname) || /\.github\.io$/i.test(window.location.hostname);
   var tracks = document.querySelectorAll('[data-track]');
   for (var t = 0; t < tracks.length; t++) {
     tracks[t].addEventListener('click', function () {
