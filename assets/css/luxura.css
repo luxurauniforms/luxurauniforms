@@ -22,7 +22,22 @@
 
 *, *::before, *::after { box-sizing: border-box; }
 ::selection { background: rgba(198, 154, 61, .28); color: var(--navy); }
+:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 [hidden] { display: none !important; }
+.lux-skip {
+  position: absolute;
+  inset-inline-start: 1rem;
+  top: -120px;
+  background: var(--navy);
+  color: var(--gold-light);
+  border: 1.5px solid var(--gold);
+  padding: .55rem 1rem;
+  border-radius: 8px;
+  font-weight: 700;
+  font-size: .86rem;
+  z-index: 999;
+}
+.lux-skip:focus { top: .75rem; }
 html { scroll-behavior: smooth; overflow-x: clip; }
 body {
   margin: 0;

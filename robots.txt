@@ -22,6 +22,14 @@ Disallow: /api/
 Disallow: /data/
 Disallow: /backups/
 
+User-agent: Applebot
+Allow: /
+Disallow: /admin/
+Disallow: /lux-owner-portal/
+Disallow: /api/
+Disallow: /data/
+Disallow: /backups/
+
 User-agent: GPTBot
 Allow: /
 Disallow: /admin/
@@ -63,6 +71,22 @@ Disallow: /data/
 Disallow: /backups/
 
 User-agent: Google-Extended
+Allow: /
+Disallow: /admin/
+Disallow: /lux-owner-portal/
+Disallow: /api/
+Disallow: /data/
+Disallow: /backups/
+
+User-agent: Applebot-Extended
+Allow: /
+Disallow: /admin/
+Disallow: /lux-owner-portal/
+Disallow: /api/
+Disallow: /data/
+Disallow: /backups/
+
+User-agent: meta-externalagent
 Allow: /
 Disallow: /admin/
 Disallow: /lux-owner-portal/

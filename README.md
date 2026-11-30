@@ -6,7 +6,7 @@ Complete Arabic (`ar-SA`, RTL) and English (`en`, LTR) server-side rendered webs
 - **Company:** LUXURA UNIFORMS AND EMBROIDERY (`لوكسورا للزي الموحد والتطريز`)
 - **Primary Location:** Tabuk, Saudi Arabia
 - **Domain:** https://www.luxurauniform.com
-- **Mobile / WhatsApp:** `+966 53 537 7030` (`https://wa.me/966535377030`)
+- **Mobile / WhatsApp:** `+966 54 3848 133` (`https://wa.me/966543848133`)
 - **Email:** `luxurauniforms@gmail.com`
 
 ## Quick Start (Windows)

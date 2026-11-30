@@ -139,7 +139,7 @@
       var file = fileInput && fileInput.files && fileInput.files[0] ? fileInput.files[0] : null;
 
       function buildWhatsAppFallbackUrl() {
-        var waBase = document.body.getAttribute('data-wa') || 'https://wa.me/966535377030';
+        var waBase = document.body.getAttribute('data-wa') || 'https://wa.me/966543848133';
         var txt = lang === 'ar'
           ? ('السلام عليكم لوكسورا، طلب عرض سعر:\nالاسم: ' + payload.customerName + '\nالجهة: ' + (payload.companyName || '-') + '\nالجوال: ' + payload.mobile + '\nالمدينة: ' + payload.city + '\nالقسم: ' + payload.category + '\nالمنتج: ' + (payload.productType || '-') + '\nالكمية: ' + payload.quantity + '\nالتطريز: ' + payload.embroideryRequirements + '\nملاحظات: ' + (payload.notes || '-'))
           : ('Hello LUXURA, Quote Request:\nName: ' + payload.customerName + '\nCompany: ' + (payload.companyName || '-') + '\nMobile: ' + payload.mobile + '\nCity: ' + payload.city + '\nCategory: ' + payload.category + '\nProduct: ' + (payload.productType || '-') + '\nQuantity: ' + payload.quantity + '\nEmbroidery: ' + payload.embroideryRequirements + '\nNotes: ' + (payload.notes || '-'));
@@ -151,7 +151,7 @@
         resBox.removeAttribute('hidden');
         resBox.className = 'lux-form-result';
         var waLink = buildWhatsAppFallbackUrl();
-        var dispMobile = document.body.getAttribute('data-mobile') || '+966 53 537 7030';
+        var dispMobile = document.body.getAttribute('data-mobile') || '+966 54 3848 133';
         var msg = lang === 'ar'
           ? 'تم تجهيز طلب عرض السعر بنجاح! اضغط على الزر أدناه لإرسال التفاصيل مباشرة إلى فريق لوكسورا عبر واتساب (<bdi dir="ltr">' + dispMobile + '</bdi>):'
           : 'Your quotation details are ready! Click below to send them directly to the LUXURA team via WhatsApp (' + dispMobile + '):';
@@ -287,8 +287,8 @@
 
       function offlineGroundedReply(q) {
         var isArMsg = /[\u0600-\u06FF]/.test(q) || (!/[a-zA-Z]/.test(q) && lang === 'ar');
-        var waBase = document.body.getAttribute('data-wa') || 'https://wa.me/966535377030';
-        var mobile = document.body.getAttribute('data-mobile') || '+966 53 537 7030';
+        var waBase = document.body.getAttribute('data-wa') || 'https://wa.me/966543848133';
+        var mobile = document.body.getAttribute('data-mobile') || '+966 54 3848 133';
         var asksPrice = /price|cost|how much|discount|سعر|كم|تكلفة|خصم/i.test(q);
         var replyText;
         var ltrMobile = '\u2066' + mobile + '\u2069';
@@ -337,7 +337,7 @@
       var wrap = this.closest('.lux-social-wrap');
       var note = wrap ? wrap.querySelector('.lux-social-note') : null;
       if (!note) return;
-      var mob = document.body.getAttribute('data-mobile') || '+966 53 537 7030';
+      var mob = document.body.getAttribute('data-mobile') || '+966 54 3848 133';
       note.innerHTML = lang === 'ar'
         ? ('سيتم ربط الحساب الرسمي لـ ' + name + ' قريباً — للتواصل الفوري: واتساب أو الاتصال <bdi dir="ltr">' + mob + '</bdi>.')
         : ('Official ' + name + ' profile link will be connected soon — contact us directly on WhatsApp or call ' + mob + '.');
