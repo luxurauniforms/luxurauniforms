@@ -1,6 +1,71 @@
 User-agent: *
 Allow: /
 Disallow: /admin/
+Disallow: /lux-owner-portal/
+Disallow: /api/
+Disallow: /data/
+Disallow: /backups/
+
+User-agent: Googlebot
+Allow: /
+Disallow: /admin/
+Disallow: /lux-owner-portal/
+Disallow: /api/
+Disallow: /data/
+Disallow: /backups/
+
+User-agent: Bingbot
+Allow: /
+Disallow: /admin/
+Disallow: /lux-owner-portal/
+Disallow: /api/
+Disallow: /data/
+Disallow: /backups/
+
+User-agent: GPTBot
+Allow: /
+Disallow: /admin/
+Disallow: /lux-owner-portal/
+Disallow: /api/
+Disallow: /data/
+Disallow: /backups/
+
+User-agent: OAI-SearchBot
+Allow: /
+Disallow: /admin/
+Disallow: /lux-owner-portal/
+Disallow: /api/
+Disallow: /data/
+Disallow: /backups/
+
+User-agent: ChatGPT-User
+Allow: /
+Disallow: /admin/
+Disallow: /lux-owner-portal/
+Disallow: /api/
+Disallow: /data/
+Disallow: /backups/
+
+User-agent: ClaudeBot
+Allow: /
+Disallow: /admin/
+Disallow: /lux-owner-portal/
+Disallow: /api/
+Disallow: /data/
+Disallow: /backups/
+
+User-agent: PerplexityBot
+Allow: /
+Disallow: /admin/
+Disallow: /lux-owner-portal/
+Disallow: /api/
+Disallow: /data/
+Disallow: /backups/
+
+User-agent: Google-Extended
+Allow: /
+Disallow: /admin/
+Disallow: /lux-owner-portal/
 Disallow: /api/
 Disallow: /data/
 Disallow: /backups/

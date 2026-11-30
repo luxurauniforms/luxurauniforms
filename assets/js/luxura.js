@@ -1,6 +1,12 @@
 (function () {
   var lang = document.body.getAttribute('data-lang') || 'ar';
 
+  // Remove public Admin links for security (owner accesses /admin/ directly)
+  var admLinks = document.querySelectorAll('.lux-admin-link, a[href="/admin/"]');
+  for (var al = 0; al < admLinks.length; al++) {
+    if (admLinks[al].parentNode) admLinks[al].parentNode.removeChild(admLinks[al]);
+  }
+
   // Ensure phone numbers always render left-to-right on Arabic RTL pages
   if (lang === 'ar') {
     var telLinks = document.querySelectorAll('a[href^="tel:"]');
@@ -60,6 +66,12 @@
       if (hidden) drawer.removeAttribute('hidden');
       else drawer.setAttribute('hidden', '');
       burger.setAttribute('aria-expanded', hidden ? 'true' : 'false');
+    });
+    window.addEventListener('resize', function () {
+      if (window.innerWidth > 1020 && !drawer.hasAttribute('hidden')) {
+        drawer.setAttribute('hidden', '');
+        burger.setAttribute('aria-expanded', 'false');
+      }
     });
   }
 
