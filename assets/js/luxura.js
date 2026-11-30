@@ -329,6 +329,22 @@
     });
   }
 
+  // Pending social media buttons (ready to connect official IDs later)
+  var pendingSocials = document.querySelectorAll('[data-social-pending]');
+  for (var ps = 0; ps < pendingSocials.length; ps++) {
+    pendingSocials[ps].addEventListener('click', function () {
+      var name = this.getAttribute('data-social-pending') || '';
+      var wrap = this.closest('.lux-social-wrap');
+      var note = wrap ? wrap.querySelector('.lux-social-note') : null;
+      if (!note) return;
+      var mob = document.body.getAttribute('data-mobile') || '+966 53 537 7030';
+      note.innerHTML = lang === 'ar'
+        ? ('سيتم ربط الحساب الرسمي لـ ' + name + ' قريباً — للتواصل الفوري: واتساب أو الاتصال <bdi dir="ltr">' + mob + '</bdi>.')
+        : ('Official ' + name + ' profile link will be connected soon — contact us directly on WhatsApp or call ' + mob + '.');
+      note.removeAttribute('hidden');
+    });
+  }
+
   // Click tracking (WhatsApp & Call) - skip on static hosts without backend API
   var tracks = document.querySelectorAll('[data-track]');
   for (var t = 0; t < tracks.length; t++) {

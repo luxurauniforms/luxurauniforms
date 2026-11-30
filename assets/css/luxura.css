@@ -721,20 +721,23 @@ html[dir="rtl"] .lux-quote-card blockquote { font-family: 'Amiri', 'IBM Plex San
   font-size: .82rem;
   color: #B4C0D2;
 }
+.lux-social-wrap { margin-top: .9rem; }
 .lux-social-row {
   display: flex;
   flex-wrap: wrap;
   gap: .5rem;
-  margin-top: .9rem;
 }
 .lux-social-pill {
   display: inline-flex;
   align-items: center;
   gap: .38rem;
-  padding: .36rem .72rem;
+  padding: .38rem .74rem;
   border-radius: 999px;
+  font: inherit;
   font-size: .8rem;
   font-weight: 600;
+  cursor: pointer;
+  appearance: none;
   background: rgba(255, 255, 255, .08);
   color: #FAF8F4;
   border: 1px solid rgba(232, 206, 139, .38);
@@ -742,6 +745,7 @@ html[dir="rtl"] .lux-quote-card blockquote { font-family: 'Amiri', 'IBM Plex San
 }
 .lux-social-pill:hover { background: rgba(198, 154, 61, .22); border-color: var(--gold-light); color: #fff; transform: translateY(-1px); }
 .lux-social-pill svg { width: 15px; height: 15px; flex-shrink: 0; }
+.lux-social-note { margin: .55rem 0 0; font-size: .78rem; color: var(--gold-light); line-height: 1.5; }
 .lux-info-box .lux-social-pill {
   background: var(--ivory);
   color: var(--navy);
@@ -752,6 +756,7 @@ html[dir="rtl"] .lux-quote-card blockquote { font-family: 'Amiri', 'IBM Plex San
   border-color: var(--gold);
   color: var(--navy);
 }
+.lux-info-box .lux-social-note { color: var(--navy); }
 
 /* Floating WhatsApp, Call & AI Assistant */
 .lux-floating-bar {
