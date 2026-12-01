@@ -883,14 +883,30 @@ html[dir="rtl"] .lux-quote-card blockquote { font-family: 'Amiri', 'IBM Plex San
 }
 .lux-price-note strong { display: block; color: var(--navy); margin-bottom: .35rem; }
 
-@media (max-width: 1340px) {
-  .lux-nav { gap: .62rem; font-size: .84rem; }
+/* Medical Colors & Specifications Showcase */
+.lux-swatch-row { display: flex; flex-wrap: wrap; gap: .45rem; margin-top: .7rem; }
+.lux-swatch-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: .38rem;
+  padding: .28rem .65rem;
+  border-radius: 999px;
+  font-size: .8rem;
+  font-weight: 600;
+  background: var(--white);
+  border: 1px solid var(--border);
+  color: var(--navy);
+}
+.lux-swatch-dot { width: 12px; height: 12px; border-radius: 50%; border: 1px solid rgba(11,25,44,.22); flex-shrink: 0; }
+
+@media (max-width: 1360px) {
+  .lux-nav { gap: .5rem; font-size: .82rem; }
   .lux-brand img { height: 40px; }
 }
-@media (min-width: 1021px) {
+@media (min-width: 1161px) {
   .lux-mobile-drawer { display: none !important; }
 }
-@media (max-width: 1020px) {
+@media (max-width: 1160px) {
   .lux-header { overflow-x: clip; }
   .lux-nav { display: none; }
   .lux-burger { display: flex; }

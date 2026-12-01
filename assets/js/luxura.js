@@ -69,7 +69,7 @@
       burger.setAttribute('aria-expanded', hidden ? 'true' : 'false');
     });
     window.addEventListener('resize', function () {
-      if (window.innerWidth > 1020 && !drawer.hasAttribute('hidden')) {
+      if (window.innerWidth > 1160 && !drawer.hasAttribute('hidden')) {
         drawer.setAttribute('hidden', '');
         burger.setAttribute('aria-expanded', 'false');
       }
