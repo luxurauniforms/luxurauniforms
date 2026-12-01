@@ -3,17 +3,40 @@
 <head>
 <meta charset='utf-8'>
 <meta name='viewport' content='width=device-width, initial-scale=1'>
-<!-- Google Tag Manager -->
+<!-- Google Tag Manager & Google Ads Tag -->
 <script>
   window.dataLayer = window.dataLayer || [];
   function gtag(){dataLayer.push(arguments);}
-  (function(){var c='denied';try{if(localStorage.getItem('lux_pdpl_consent')==='accepted')c='granted';}catch(e){}
+  (function(){var c='denied';try{if(localStorage.getItem('lux_pdpl_consent')==='accepted')c='granted';}catch(e){};
   gtag('consent','default',{'ad_storage':c,'ad_user_data':c,'ad_personalization':c,'analytics_storage':c,'wait_for_update':500});})();
   gtag('js', new Date());
+  gtag('config', 'AW-18600010663');
   window.dataLayer.push({'gtm.start': new Date().getTime(), event: 'gtm.js'});
 </script>
 <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-KFC6DWCB"></script>
-<!-- End Google Tag Manager -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=AW-18600010663"></script>
+<!-- End Google Tag Manager & Google Ads Tag -->
+<!-- Event snippet for Contact conversion page -->
+<script>
+function gtag_report_conversion(url) {
+  var done = false;
+  var callback = function () {
+    if (done) return;
+    done = true;
+    if (typeof(url) != 'undefined' && url) {
+      window.location = url;
+    }
+  };
+  if (typeof gtag === 'function') {
+    gtag('event', 'conversion', {
+        'send_to': 'AW-18600010663/vzQlCJiWl8MdEKfHlqVF',
+        'event_callback': callback
+    });
+    if (typeof(url) != 'undefined' && url) { setTimeout(callback, 600); }
+  } else { callback(); }
+  return false;
+}
+</script>
 <title>Request a Quote | LUXURA UNIFORMS AND EMBROIDERY</title>
 <meta name='description' content='Submit a custom uniform or computerized embroidery quotation request with logo upload and quantity details.'>
 <meta name='robots' content='index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1'>
@@ -40,10 +63,10 @@
 <link rel='preconnect' href='https://fonts.googleapis.com'>
 <link rel='preconnect' href='https://fonts.gstatic.com' crossorigin>
 <link href='https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,700;1,700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Noto+Kufi+Arabic:wght@600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap' rel='stylesheet'>
-<link rel='stylesheet' href='/assets/css/luxura.css?v=20261201d'>
+<link rel='stylesheet' href='/assets/css/luxura.css?v=20261201e'>
 <script type='application/ld+json'>{"@context":"https://schema.org","@graph":[{"@type":"Service","name":"Custom Uniform \u0026 Computerized Embroidery Quotation","description":"Custom Saudi Riyal (SAR) quotation service tailored by garment model, fabric grade, quantity, and embroidery specification.","url":"https://www.luxurauniform.com/en/request-quote/","provider":{"@id":"https://www.luxurauniform.com/#organization"},"areaServed":[{"@type":"City","name":"Tabuk"},{"@type":"City","name":"Riyadh"},{"@type":"City","name":"Jeddah"},{"@type":"City","name":"Dammam"},{"@type":"City","name":"Al Khobar"},{"@type":"City","name":"Madinah"},{"@type":"City","name":"Makkah"},{"@type":"City","name":"Hail"},{"@type":"City","name":"AlUla"},{"@type":"City","name":"Arar"},{"@type":"City","name":"Sakaka"},{"@type":"City","name":"Qassim"},{"@type":"City","name":"Jubail"}]},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.luxurauniform.com/en/"},{"@type":"ListItem","position":2,"name":"Request a Quote","item":"https://www.luxurauniform.com/en/request-quote/"}]},{"@type":"HowTo","name":"How to Order Custom Uniforms \u0026 Computerized Embroidery","description":"Four clear steps from custom SAR quotation request to fabric selection, computerized embroidery, and Kingdom-wide delivery.","url":"https://www.luxurauniform.com/en/request-quote/","step":[{"@type":"HowToStep","position":1,"name":"Consultation \u0026 Requirements","text":"Share your sector, garment types, estimated quantities, and brand logo via quote form or WhatsApp."},{"@type":"HowToStep","position":2,"name":"Fabric \u0026 Embroidery Digitizing","text":"Select suitable fabrics, colors, and review computerized embroidery layout specifications."},{"@type":"HowToStep","position":3,"name":"Tailoring \u0026 Precision Embroidery","text":"Uniforms are cut, stitched, and embroidered with consistent thread tension and clean finishing."},{"@type":"HowToStep","position":4,"name":"Inspection \u0026 Delivery","text":"Final quality check, organized size packing, and dispatch in Tabuk and across Saudi Arabia."}]}]}</script>
 </head>
-<body data-lang='en' data-wa='https://wa.me/966543848133' data-mobile='+966 54 3848 133' data-ga4='' data-gtm='GTM-KFC6DWCB' data-gads='' data-pixel=''>
+<body data-lang='en' data-wa='https://wa.me/966543848133' data-mobile='+966 54 3848 133' data-ga4='' data-gtm='GTM-KFC6DWCB' data-gads='AW-18600010663' data-gads-conv='AW-18600010663/vzQlCJiWl8MdEKfHlqVF' data-pixel=''>
 <!-- Google Tag Manager (noscript) -->
 <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-KFC6DWCB" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <!-- End Google Tag Manager (noscript) -->
@@ -281,5 +304,5 @@
 <form class='lux-ai-form' id='luxAiForm'><input type='text' id='luxAiInput' placeholder='Ask in Arabic or English...' required maxlength='600'><button type='submit'>Send</button></form>
 </aside>
 <div class='lux-consent-bar' id='luxConsentBar' hidden><span>We use privacy-safe measurements aligned with Saudi PDPL to improve website experience.</span><div><button type='button' class='lux-btn lux-btn-gold lux-btn-sm' id='luxConsentAccept'>Accept</button> <button type='button' class='lux-btn lux-btn-outline lux-btn-sm' id='luxConsentDecline'>Essential Only</button></div></div>
-<script src='/assets/js/luxura.js?v=20261201d' defer></script>
+<script src='/assets/js/luxura.js?v=20261201e' defer></script>
 </body></html>

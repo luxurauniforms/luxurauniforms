@@ -104,6 +104,12 @@
     }
   }
 
+  function triggerContactConversion() {
+    if (typeof window.gtag_report_conversion === 'function') {
+      try { window.gtag_report_conversion(); } catch (ex) {}
+    }
+  }
+
   // Prefill quote form from query params
   var quoteForm = document.getElementById('luxQuoteForm');
   if (quoteForm) {
@@ -150,6 +156,7 @@
 
       function showStaticSuccess(hasFile) {
         submitBtn.disabled = false;
+        triggerContactConversion();
         resBox.removeAttribute('hidden');
         resBox.className = 'lux-form-result';
         var waLink = buildWhatsAppFallbackUrl();
@@ -187,6 +194,7 @@
             submitBtn.disabled = false;
             resBox.removeAttribute('hidden');
             if (resp.ok && resp.data.ok) {
+              triggerContactConversion();
               resBox.className = 'lux-form-result';
               var msg = lang === 'ar'
                 ? 'تم استلام طلبك بنجاح! رقم المرجع: ' + resp.data.enquiryId + '. '
@@ -347,21 +355,22 @@
     });
   }
 
-  // Click tracking (WhatsApp & Call) - skip on static hosts without backend API
-  var tracks = document.querySelectorAll('[data-track]');
-  for (var t = 0; t < tracks.length; t++) {
-    tracks[t].addEventListener('click', function () {
-      if (isStaticHost) return;
-      var kind = this.getAttribute('data-track');
-      var ev = kind === 'whatsapp' ? 'whatsapp_click' : 'call_click';
-      var payload = JSON.stringify({ event: ev });
-      if (navigator.sendBeacon) {
-        navigator.sendBeacon('/api/analytics/track', new Blob([payload], { type: 'application/json' }));
-      } else {
-        fetch('/api/analytics/track', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: payload, keepalive: true });
-      }
-    });
-  }
+  // Click tracking (WhatsApp, Call, Email) + Google Ads Contact Conversion
+  document.addEventListener('click', function (e) {
+    var el = e.target && e.target.closest ? e.target.closest('a[href*="wa.me/"], a[href^="tel:"], a[href^="mailto:"], [data-track="whatsapp"], [data-track="call"]') : null;
+    if (!el) return;
+    triggerContactConversion();
+    if (isStaticHost) return;
+    var kind = el.getAttribute('data-track') || (el.href && el.href.indexOf('wa.me') >= 0 ? 'whatsapp' : (el.href && el.href.indexOf('tel:') === 0 ? 'call' : ''));
+    if (!kind) return;
+    var ev = kind === 'whatsapp' ? 'whatsapp_click' : 'call_click';
+    var payload = JSON.stringify({ event: ev });
+    if (navigator.sendBeacon) {
+      navigator.sendBeacon('/api/analytics/track', new Blob([payload], { type: 'application/json' }));
+    } else {
+      fetch('/api/analytics/track', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: payload, keepalive: true });
+    }
+  });
 
   // Consent-gated Marketing & Analytics Tags (GA4 / GTM / Google Ads / Meta Pixel)
   function updateGoogleConsent(state) {
@@ -402,12 +411,17 @@
         window.gtag = function () { window.dataLayer.push(arguments); };
         window.gtag('js', new Date());
       }
-      if (ga4) window.gtag('config', ga4);
-      if (gads) window.gtag('config', gads);
-      var s = document.createElement('script');
-      s.async = true;
-      s.src = 'https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(gtagId);
-      document.head.appendChild(s);
+      var hasGtagScript = !!document.querySelector('script[src*="googletagmanager.com/gtag/js?id="]');
+      if (!hasGtagScript) {
+        if (ga4) window.gtag('config', ga4);
+        if (gads) window.gtag('config', gads);
+        var s = document.createElement('script');
+        s.async = true;
+        s.src = 'https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(gtagId);
+        document.head.appendChild(s);
+      } else if (ga4 && ga4 !== gads) {
+        window.gtag('config', ga4);
+      }
     }
     if (pixel && /^[0-9]{6,20}$/.test(pixel)) {
       !function (f, b, e, v, n, t, s) {

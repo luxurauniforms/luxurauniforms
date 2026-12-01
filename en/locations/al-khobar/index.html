@@ -3,17 +3,40 @@
 <head>
 <meta charset='utf-8'>
 <meta name='viewport' content='width=device-width, initial-scale=1'>
-<!-- Google Tag Manager -->
+<!-- Google Tag Manager & Google Ads Tag -->
 <script>
   window.dataLayer = window.dataLayer || [];
   function gtag(){dataLayer.push(arguments);}
-  (function(){var c='denied';try{if(localStorage.getItem('lux_pdpl_consent')==='accepted')c='granted';}catch(e){}
+  (function(){var c='denied';try{if(localStorage.getItem('lux_pdpl_consent')==='accepted')c='granted';}catch(e){};
   gtag('consent','default',{'ad_storage':c,'ad_user_data':c,'ad_personalization':c,'analytics_storage':c,'wait_for_update':500});})();
   gtag('js', new Date());
+  gtag('config', 'AW-18600010663');
   window.dataLayer.push({'gtm.start': new Date().getTime(), event: 'gtm.js'});
 </script>
 <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-KFC6DWCB"></script>
-<!-- End Google Tag Manager -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=AW-18600010663"></script>
+<!-- End Google Tag Manager & Google Ads Tag -->
+<!-- Event snippet for Contact conversion page -->
+<script>
+function gtag_report_conversion(url) {
+  var done = false;
+  var callback = function () {
+    if (done) return;
+    done = true;
+    if (typeof(url) != 'undefined' && url) {
+      window.location = url;
+    }
+  };
+  if (typeof gtag === 'function') {
+    gtag('event', 'conversion', {
+        'send_to': 'AW-18600010663/vzQlCJiWl8MdEKfHlqVF',
+        'event_callback': callback
+    });
+    if (typeof(url) != 'undefined' && url) { setTimeout(callback, 600); }
+  } else { callback(); }
+  return false;
+}
+</script>
 <title>Custom Uniforms &amp; Embroidery in Al Khobar, Saudi Arabia | LUXURA</title>
 <meta name='description' content='Hospitality, cafe, and corporate uniform programs supplied to Al Khobar.'>
 <meta name='robots' content='index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1'>
@@ -40,10 +63,10 @@
 <link rel='preconnect' href='https://fonts.googleapis.com'>
 <link rel='preconnect' href='https://fonts.gstatic.com' crossorigin>
 <link href='https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,700;1,700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Noto+Kufi+Arabic:wght@600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap' rel='stylesheet'>
-<link rel='stylesheet' href='/assets/css/luxura.css?v=20261201d'>
+<link rel='stylesheet' href='/assets/css/luxura.css?v=20261201e'>
 <script type='application/ld+json'>{"@context":"https://schema.org","@graph":[{"@type":"Service","name":"Custom Uniform Supply \u0026 Computerized Embroidery Serving Al Khobar, Saudi Arabia","description":"Hospitality, cafe, and corporate uniform programs supplied to Al Khobar.","url":"https://www.luxurauniform.com/en/locations/al-khobar/","provider":{"@type":"Organization","name":"LUXURA UNIFORMS AND EMBROIDERY","address":{"@type":"PostalAddress","addressLocality":"Tabuk","addressCountry":"SA"}},"areaServed":{"@type":"City","name":"Al Khobar"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.luxurauniform.com/en/"},{"@type":"ListItem","position":2,"name":"Al Khobar","item":"https://www.luxurauniform.com/en/locations/al-khobar/"}]}]}</script>
 </head>
-<body data-lang='en' data-wa='https://wa.me/966543848133' data-mobile='+966 54 3848 133' data-ga4='' data-gtm='GTM-KFC6DWCB' data-gads='' data-pixel=''>
+<body data-lang='en' data-wa='https://wa.me/966543848133' data-mobile='+966 54 3848 133' data-ga4='' data-gtm='GTM-KFC6DWCB' data-gads='AW-18600010663' data-gads-conv='AW-18600010663/vzQlCJiWl8MdEKfHlqVF' data-pixel=''>
 <!-- Google Tag Manager (noscript) -->
 <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-KFC6DWCB" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <!-- End Google Tag Manager (noscript) -->
@@ -286,5 +309,5 @@
 <form class='lux-ai-form' id='luxAiForm'><input type='text' id='luxAiInput' placeholder='Ask in Arabic or English...' required maxlength='600'><button type='submit'>Send</button></form>
 </aside>
 <div class='lux-consent-bar' id='luxConsentBar' hidden><span>We use privacy-safe measurements aligned with Saudi PDPL to improve website experience.</span><div><button type='button' class='lux-btn lux-btn-gold lux-btn-sm' id='luxConsentAccept'>Accept</button> <button type='button' class='lux-btn lux-btn-outline lux-btn-sm' id='luxConsentDecline'>Essential Only</button></div></div>
-<script src='/assets/js/luxura.js?v=20261201d' defer></script>
+<script src='/assets/js/luxura.js?v=20261201e' defer></script>
 </body></html>
