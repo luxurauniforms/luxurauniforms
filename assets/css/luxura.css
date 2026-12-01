@@ -274,11 +274,15 @@ html[dir="rtl"] input[type="tel"] { text-align: right; }
 .lux-mobile-drawer {
   background: var(--white);
   border-top: 1px solid var(--border);
-  padding: 1rem 4vw 1.5rem;
-  max-height: 78vh;
+  padding: 1rem 4vw 2.5rem;
+  max-height: calc(100dvh - 76px);
   max-width: 100%;
   overflow-x: hidden;
   overflow-y: auto;
+}
+body.lux-menu-open .lux-floating-bar,
+body.lux-menu-open .lux-consent-bar {
+  display: none !important;
 }
 .lux-mobile-links { display: flex; flex-direction: column; gap: .55rem; min-width: 0; }
 .lux-mobile-links > a { padding: .48rem 0; font-weight: 600; border-bottom: 1px solid var(--ivory-2); }
@@ -832,21 +836,21 @@ html[dir="rtl"] .lux-quote-card blockquote { font-family: 'Amiri', 'IBM Plex San
 
 .lux-consent-bar {
   position: fixed;
-  bottom: .85rem;
+  bottom: .75rem;
   inset-inline-start: 1rem;
-  max-width: 460px;
+  max-width: 360px;
   background: rgba(255, 255, 255, .97);
   backdrop-filter: blur(8px);
   border: 1px solid var(--border);
   border-radius: 12px;
-  padding: .62rem .9rem;
+  padding: .5rem .78rem;
   box-shadow: var(--shadow-lg);
   z-index: 85;
   display: flex;
   flex-direction: column;
-  gap: .45rem;
-  font-size: .79rem;
-  line-height: 1.45;
+  gap: .38rem;
+  font-size: .74rem;
+  line-height: 1.4;
 }
 .lux-consent-bar[hidden] { display: none; }
 
@@ -923,13 +927,20 @@ html[dir="rtl"] .lux-quote-card blockquote { font-family: 'Amiri', 'IBM Plex San
   }
   .lux-trust-item { border-inline-end: none; border-bottom: 1px solid var(--border); padding: .95rem 0; }
   .lux-trust-item:last-child { border-bottom: none; }
-  .lux-hero, .lux-cat-hero { padding: 1.35rem 0 2rem; }
+  .lux-hero, .lux-cat-hero { padding: 1.15rem 0 1.65rem; }
+  .lux-hero .lux-hero-grid { gap: 1.25rem; }
+  .lux-hero h1 { font-size: clamp(1.62rem, 6.2vw, 2.05rem); line-height: 1.24; margin-bottom: .45rem; }
+  html[dir="rtl"] .lux-hero h1 { font-size: clamp(1.5rem, 5.6vw, 1.92rem); line-height: 1.42; }
+  .lux-hero .lux-badge { font-size: .73rem; padding: .26rem .68rem; margin-bottom: .55rem; }
+  .lux-hero .lux-lead { font-size: .95rem; line-height: 1.55; margin-bottom: .75rem; }
+  .lux-hero .lux-actions { gap: .45rem; margin-top: .75rem; }
+  .lux-hero .lux-btn { padding: .6rem 1rem; font-size: .85rem; }
   .lux-mobile-cats { grid-template-columns: minmax(0, 1fr); }
   .lux-topbar-inner { justify-content: center; text-align: center; }
   .lux-floating-bar { inset-inline: .6rem; bottom: .5rem; justify-content: center; gap: .4rem; }
-  .lux-float-btn { padding: .46rem .82rem; font-size: .78rem; }
-  .lux-consent-bar { bottom: 3.3rem; inset-inline: .6rem; flex-direction: row; align-items: center; justify-content: space-between; padding: .42rem .65rem; gap: .45rem; font-size: .72rem; line-height: 1.32; }
-  .lux-consent-bar .lux-btn-sm { padding: .34rem .6rem; font-size: .72rem; }
+  .lux-float-btn { padding: .44rem .8rem; font-size: .78rem; }
+  .lux-consent-bar { bottom: 3.15rem; inset-inline: .6rem; flex-direction: row; align-items: center; justify-content: space-between; padding: .38rem .6rem; gap: .45rem; font-size: .71rem; line-height: 1.3; }
+  .lux-consent-bar .lux-btn-sm { padding: .32rem .58rem; font-size: .71rem; }
   .lux-footer { padding-bottom: 6.4rem; }
 }
 @media (max-height: 620px) {
