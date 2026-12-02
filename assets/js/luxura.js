@@ -41,8 +41,12 @@
   if (megaItem && megaBtn) {
     megaBtn.addEventListener('click', function (e) {
       e.stopPropagation();
+      megaItem.classList.remove('force-close');
       var open = megaItem.classList.toggle('open');
       megaBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+    megaItem.addEventListener('mouseleave', function () {
+      megaItem.classList.remove('force-close');
     });
     document.addEventListener('click', function (e) {
       if (!megaItem.contains(e.target)) {
@@ -53,6 +57,7 @@
     document.addEventListener('keydown', function (e) {
       if (e.key === 'Escape') {
         megaItem.classList.remove('open');
+        megaItem.classList.add('force-close');
         megaBtn.setAttribute('aria-expanded', 'false');
       }
     });
@@ -110,14 +115,135 @@
     }
   }
 
+  // Hero Quick Quote Starter
+  var qCatSel = document.getElementById('luxQuickCat');
+  var qQtyInp = document.getElementById('luxQuickQty');
+  var qCityInp = document.getElementById('luxQuickCity');
+  var qGoBtn = document.getElementById('luxQuickGo');
+  var qWaBtn = document.getElementById('luxQuickWa');
+  if (qCatSel && qGoBtn && qWaBtn) {
+    function syncQuickQuote() {
+      var cat = qCatSel.value || 'medical-uniforms';
+      var catLabel = qCatSel.options[qCatSel.selectedIndex] ? qCatSel.options[qCatSel.selectedIndex].text : cat;
+      var qty = (qQtyInp && qQtyInp.value.trim()) ? qQtyInp.value.trim() : '';
+      var city = (qCityInp && qCityInp.value.trim()) ? qCityInp.value.trim() : (lang === 'ar' ? 'تبوك' : 'Tabuk');
+      var basePath = (lang === 'ar' ? '/ar' : '/en') + '/request-quote/?category=' + encodeURIComponent(cat);
+      if (qty) basePath += '&qty=' + encodeURIComponent(qty);
+      if (city) basePath += '&city=' + encodeURIComponent(city);
+      qGoBtn.setAttribute('href', basePath);
+      var waBase = document.body.getAttribute('data-wa') || 'https://wa.me/966543848133';
+      var msg = lang === 'ar'
+        ? ('السلام عليكم لوكسورا، أرغب بعرض سعر لقسم: ' + catLabel + (qty ? ' | الكمية: ' + qty : '') + ' | المدينة: ' + city)
+        : ('Hello LUXURA, I would like a SAR quote for: ' + catLabel + (qty ? ' | Qty: ' + qty : '') + ' | City: ' + city);
+      qWaBtn.setAttribute('href', waBase + '?text=' + encodeURIComponent(msg));
+    }
+    qCatSel.addEventListener('change', syncQuickQuote);
+    if (qQtyInp) qQtyInp.addEventListener('input', syncQuickQuote);
+    if (qCityInp) qCityInp.addEventListener('input', syncQuickQuote);
+    syncQuickQuote();
+  }
+
+  // Interactive Tailoring & Color Studio
+  var studioApp = document.getElementById('luxStudioApp');
+  if (studioApp) {
+    var czBody = document.getElementById('luxCzBody');
+    var czCrest = document.getElementById('luxCzCrest');
+    var czBadge = document.getElementById('luxCzBadge');
+    var czSpec = document.getElementById('luxCzSpec');
+    var czQuote = document.getElementById('luxCzQuoteBtn');
+    var czWa = document.getElementById('luxCzWaBtn');
+    var st = {
+      cat: 'medical-uniforms',
+      catName: lang === 'ar' ? 'الزي الطبي والسكراب' : 'Medical Scrubs & Coats',
+      colorName: lang === 'ar' ? 'كحلي ليلي' : 'Midnight Navy',
+      embName: lang === 'ar' ? 'تطريز الشعار والاسم' : 'Logo + Bilingual Names',
+      specText: lang === 'ar' ? 'بولي-قطن طبي مهوّى يتحمل الغسيل المتكرر بمقاسات XS–4XL وتطريز إلكتروني.' : 'Breathable medical poly-cotton twill, XS–4XL & custom sizing, multi-head embroidery.'
+    };
+    function renderStudioState() {
+      if (czBadge) czBadge.textContent = st.catName + ' • ' + st.colorName + ' • ' + st.embName;
+      if (czSpec) {
+        var sp = czSpec.querySelector('span');
+        if (sp) sp.textContent = st.specText;
+      }
+      var specNote = st.catName + ' (' + st.colorName + ' - ' + st.embName + ')';
+      if (czQuote) {
+        czQuote.setAttribute('href', (lang === 'ar' ? '/ar' : '/en') + '/request-quote/?category=' + encodeURIComponent(st.cat) + '&product=' + encodeURIComponent(specNote));
+      }
+      if (czWa) {
+        var waBase = document.body.getAttribute('data-wa') || 'https://wa.me/966543848133';
+        var msg = lang === 'ar'
+          ? ('السلام عليكم لوكسورا، أرغب بتفصيل وعرض سعر لـ: ' + specNote)
+          : ('Hello LUXURA, I would like a custom quote for: ' + specNote);
+        czWa.setAttribute('href', waBase + '?text=' + encodeURIComponent(msg));
+      }
+    }
+    var catBtns = studioApp.querySelectorAll('#luxCzCats .lux-cz-pill');
+    for (var ci = 0; ci < catBtns.length; ci++) {
+      catBtns[ci].addEventListener('click', function () {
+        for (var k = 0; k < catBtns.length; k++) catBtns[k].classList.remove('active');
+        this.classList.add('active');
+        st.cat = this.getAttribute('data-cat') || 'medical-uniforms';
+        st.catName = this.textContent.trim();
+        st.specText = this.getAttribute(lang === 'ar' ? 'data-spec-ar' : 'data-spec-en') || st.specText;
+        renderStudioState();
+      });
+    }
+    var swBtns = studioApp.querySelectorAll('#luxCzColors .lux-cz-swatch');
+    for (var si = 0; si < swBtns.length; si++) {
+      swBtns[si].addEventListener('click', function () {
+        for (var k = 0; k < swBtns.length; k++) swBtns[k].classList.remove('active');
+        this.classList.add('active');
+        var hex = this.getAttribute('data-hex') || '#13294B';
+        var crestHex = this.getAttribute('data-crest') || '#C69A3D';
+        if (czBody) czBody.setAttribute('fill', hex);
+        if (czCrest) czCrest.setAttribute('fill', crestHex);
+        st.colorName = this.getAttribute(lang === 'ar' ? 'data-name-ar' : 'data-name-en') || '';
+        renderStudioState();
+      });
+    }
+    var embBtns = studioApp.querySelectorAll('#luxCzEmb .lux-cz-pill');
+    for (var ei = 0; ei < embBtns.length; ei++) {
+      embBtns[ei].addEventListener('click', function () {
+        for (var k = 0; k < embBtns.length; k++) embBtns[k].classList.remove('active');
+        this.classList.add('active');
+        st.embName = this.getAttribute(lang === 'ar' ? 'data-emb-ar' : 'data-emb-en') || this.textContent.trim();
+        renderStudioState();
+      });
+    }
+    renderStudioState();
+  }
+
+  // Subtle GPU-light scroll reveals (respecting prefers-reduced-motion)
+  var rvNodes = document.querySelectorAll('.lux-rv');
+  if (rvNodes.length) {
+    var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduceMotion || typeof window.IntersectionObserver !== 'function') {
+      for (var ri = 0; ri < rvNodes.length; ri++) rvNodes[ri].classList.add('lux-in');
+    } else {
+      var io = new IntersectionObserver(function (entries) {
+        for (var j = 0; j < entries.length; j++) {
+          if (entries[j].isIntersecting) {
+            entries[j].target.classList.add('lux-in');
+            io.unobserve(entries[j].target);
+          }
+        }
+      }, { threshold: 0.08, rootMargin: '0px 0px -30px 0px' });
+      for (var ri = 0; ri < rvNodes.length; ri++) io.observe(rvNodes[ri]);
+    }
+  }
+
   // Prefill quote form from query params
   var quoteForm = document.getElementById('luxQuoteForm');
   if (quoteForm) {
     var params = new URLSearchParams(window.location.search);
     var qCat = params.get('category');
     var qProd = params.get('product');
+    var qQty = params.get('qty');
+    var qCity = params.get('city');
     if (qCat && document.getElementById('luxQuoteCat')) document.getElementById('luxQuoteCat').value = qCat;
     if (qProd && document.getElementById('luxQuoteProd')) document.getElementById('luxQuoteProd').value = qProd;
+    if (qQty && quoteForm.querySelector('[name="quantity"]')) quoteForm.querySelector('[name="quantity"]').value = qQty;
+    if (qCity && quoteForm.querySelector('[name="city"]')) quoteForm.querySelector('[name="city"]').value = qCity;
 
     quoteForm.addEventListener('submit', function (e) {
       e.preventDefault();
