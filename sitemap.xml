@@ -127,24 +127,6 @@
     <image:image><image:loc>https://www.luxurauniform.com/assets/images/generated/hero-luxura.jpg</image:loc></image:image>
   </url>
   <url>
-    <loc>https://www.luxurauniform.com/ar/request-quote/</loc>
-    <lastmod>2026-12-02</lastmod>
-    <priority>0.9</priority>
-    <xhtml:link rel="alternate" hreflang="ar-SA" href="https://www.luxurauniform.com/ar/request-quote/"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.luxurauniform.com/en/request-quote/"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.luxurauniform.com/en/request-quote/"/>
-    <image:image><image:loc>https://www.luxurauniform.com/assets/images/generated/hero-luxura.jpg</image:loc></image:image>
-  </url>
-  <url>
-    <loc>https://www.luxurauniform.com/en/request-quote/</loc>
-    <lastmod>2026-12-02</lastmod>
-    <priority>0.9</priority>
-    <xhtml:link rel="alternate" hreflang="ar-SA" href="https://www.luxurauniform.com/ar/request-quote/"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.luxurauniform.com/en/request-quote/"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.luxurauniform.com/en/request-quote/"/>
-    <image:image><image:loc>https://www.luxurauniform.com/assets/images/generated/hero-luxura.jpg</image:loc></image:image>
-  </url>
-  <url>
     <loc>https://www.luxurauniform.com/ar/privacy-policy/</loc>
     <lastmod>2026-12-02</lastmod>
     <priority>0.4</priority>
