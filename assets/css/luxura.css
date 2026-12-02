@@ -905,8 +905,12 @@ html[dir="rtl"] .lux-quote-card blockquote { font-family: 'Amiri', 'IBM Plex San
 .lux-swatch-dot { width: 12px; height: 12px; border-radius: 50%; border: 1px solid rgba(11,25,44,.22); flex-shrink: 0; }
 
 @media (max-width: 1360px) {
-  .lux-nav { gap: .42rem; font-size: .8rem; }
-  .lux-brand img { height: 38px; }
+  .lux-nav-wrap { gap: .55rem; }
+  .lux-nav { gap: .28rem; font-size: .78rem; }
+  .lux-nav > a, .lux-mega-trigger { padding: .42rem .22rem; }
+  .lux-brand img { height: 34px; }
+  .lux-header-actions { gap: .45rem; }
+  .lux-header-actions .lux-btn-sm { padding: .42rem .75rem; font-size: .8rem; }
 }
 @media (min-width: 1161px) {
   .lux-mobile-drawer { display: none !important; }
@@ -938,10 +942,12 @@ html[dir="rtl"] .lux-quote-card blockquote { font-family: 'Amiri', 'IBM Plex San
   .lux-hero .lux-btn { padding: .6rem 1rem; font-size: .85rem; }
   .lux-mobile-cats { grid-template-columns: minmax(0, 1fr); }
   .lux-topbar-inner { justify-content: center; text-align: center; }
-  .lux-brand img { height: 32px; }
-  .lux-header-actions { gap: .4rem; }
-  .lux-lang-switch { padding: .34rem .55rem; font-size: .78rem; }
-  .lux-header-actions .lux-btn-sm { padding: .4rem .62rem; font-size: .78rem; }
+  .lux-nav-wrap { gap: .4rem; min-height: 62px; }
+  .lux-brand img { height: 27px; }
+  .lux-header-actions { gap: .32rem; }
+  .lux-lang-switch { padding: .3rem .46rem; font-size: .74rem; }
+  .lux-header-actions .lux-btn-sm { padding: .36rem .54rem; font-size: .74rem; }
+  .lux-burger { padding: .36rem; }
   .lux-floating-bar { inset-inline: .6rem; bottom: .5rem; justify-content: center; gap: .4rem; }
   .lux-float-btn { padding: .44rem .8rem; font-size: .78rem; }
   .lux-consent-bar { bottom: 3.15rem; inset-inline: .6rem; flex-direction: row; align-items: center; justify-content: space-between; padding: .38rem .6rem; gap: .45rem; font-size: .71rem; line-height: 1.3; }
