@@ -1438,12 +1438,19 @@ html[dir="rtl"] .lux-marquee-card figcaption { direction: rtl; }
     bottom: 0;
     background: rgba(255, 255, 255, .96);
     backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
     border-top: 1px solid var(--border);
-    padding: .5rem .75rem;
+    padding: .5rem .75rem calc(.5rem + env(safe-area-inset-bottom, 0px));
     justify-content: space-between;
     gap: .45rem;
     box-shadow: 0 -8px 24px rgba(11, 25, 44, .1);
   }
+  body { padding-bottom: calc(66px + env(safe-area-inset-bottom, 0px)); }
+  a, button, .lux-btn, .lux-role-swatch, .lux-cz-swatch, .lux-style-pill {
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+  }
+  input, select, textarea { font-size: 16px; }
   .lux-float-btn { flex: 1; text-align: center; justify-content: center; padding: .56rem .45rem; font-size: .8rem; box-shadow: none; }
   .lux-consent-bar { bottom: 4.35rem; inset-inline: .75rem; max-width: none; flex-direction: row; align-items: center; justify-content: space-between; gap: .75rem; padding: .52rem .8rem; font-size: .75rem; }
   .lux-consent-bar > div { display: flex; gap: .35rem; flex-shrink: 0; }
@@ -1483,10 +1490,14 @@ html[dir="rtl"] .lux-marquee-card figcaption { direction: rtl; }
   .lux-consent-bar > span { min-width: 0; flex: 1 1 180px; }
   .lux-consent-bar .lux-btn-sm { padding: .3rem .52rem; font-size: .7rem; }
   .lux-hero-motto { font-size: .88rem; padding: .4rem .72rem; }
-  .lux-marquee-card { flex: 0 0 232px; transform: none; }
+  .lux-marquee-card { flex: 0 0 220px; transform: none; }
   .lux-marquee-card:nth-child(even) { transform: none; }
+  .lux-section { padding: 2.15rem 0; }
+  .lux-role-swatch { width: 26px; height: 26px; }
+  .lux-cz-swatch { width: 34px; height: 34px; }
+  .lux-style-pill { min-height: 36px; padding: .42rem .72rem; font-size: .78rem; }
   .lux-3d-wrap { padding: 1.05rem; }
-  .lux-footer { padding-bottom: 5.5rem; }
+  .lux-footer { padding-bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px)); }
 }
 @media (max-height: 620px) {
   .lux-hero, .lux-cat-hero { padding: 1.5rem 0 2.2rem; }
