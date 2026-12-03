@@ -387,6 +387,108 @@
     }
   }
 
+  // Atelier Cinema Video Reels Switcher & Reduced-Motion Video Guard
+  var heroVid = document.querySelector('.lux-hero-video');
+  var prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (heroVid && prefersReduced) {
+    try { heroVid.pause(); heroVid.removeAttribute('autoplay'); } catch (e) {}
+  }
+
+  var reelVideo = document.getElementById('luxReelVideo');
+  var reelSource = document.getElementById('luxReelSource');
+  var reelCap = document.getElementById('luxReelCap');
+  var reelBtns = document.querySelectorAll('#luxReelTabs .lux-reel-btn');
+  if (reelVideo && reelSource && reelBtns.length) {
+    for (var rb = 0; rb < reelBtns.length; rb++) {
+      reelBtns[rb].addEventListener('click', function () {
+        for (var k = 0; k < reelBtns.length; k++) reelBtns[k].classList.remove('active');
+        this.classList.add('active');
+        var src = this.getAttribute('data-src');
+        var poster = this.getAttribute('data-poster');
+        var cap = this.getAttribute(lang === 'ar' ? 'data-cap-ar' : 'data-cap-en') || '';
+        if (src) {
+          reelSource.setAttribute('src', src);
+          if (poster) reelVideo.setAttribute('poster', poster);
+          reelVideo.load();
+          var pr = reelVideo.play();
+          if (pr && pr.catch) pr.catch(function () {});
+        }
+        if (reelCap) reelCap.textContent = cap;
+      });
+    }
+  }
+
+  // Interactive 3D Bespoke Showcase Stage + Pointer Depth Tilt
+  var showcase3d = document.getElementById('lux3dShowcase');
+  if (showcase3d) {
+    var img3d = document.getElementById('lux3dImg');
+    var title3d = document.getElementById('lux3dTitle');
+    var desc3d = document.getElementById('lux3dDesc');
+    var card3d = document.getElementById('lux3dCard');
+    var btns3d = showcase3d.querySelectorAll('.lux-3d-btn');
+    for (var d3 = 0; d3 < btns3d.length; d3++) {
+      btns3d[d3].addEventListener('click', function () {
+        for (var k = 0; k < btns3d.length; k++) btns3d[k].classList.remove('active');
+        this.classList.add('active');
+        var im = this.getAttribute('data-img');
+        var ttl = this.getAttribute(lang === 'ar' ? 'data-title-ar' : 'data-title-en') || '';
+        var dsc = this.getAttribute(lang === 'ar' ? 'data-desc-ar' : 'data-desc-en') || '';
+        if (img3d && im) {
+          img3d.src = im;
+          img3d.alt = ttl;
+        }
+        if (title3d) title3d.textContent = ttl;
+        if (desc3d) desc3d.textContent = dsc;
+      });
+    }
+    if (card3d && !prefersReduced) {
+      card3d.addEventListener('mousemove', function (ev) {
+        var r = card3d.getBoundingClientRect();
+        var x = (ev.clientX - r.left) / r.width - 0.5;
+        var y = (ev.clientY - r.top) / r.height - 0.5;
+        card3d.style.transform = 'perspective(1100px) rotateX(' + (-y * 10).toFixed(2) + 'deg) rotateY(' + (x * 12).toFixed(2) + 'deg) translateZ(8px)';
+      });
+      card3d.addEventListener('mouseleave', function () {
+        card3d.style.transform = '';
+      });
+    }
+  }
+
+  // 30-Image Continuous Moving 3D Slideshow + Play/Pause & Lightbox
+  var mqTrack = document.getElementById('luxMarqueeTrack');
+  var mqToggle = document.getElementById('luxMarqueeToggle');
+  if (mqTrack && mqToggle) {
+    mqToggle.addEventListener('click', function () {
+      var paused = mqTrack.classList.toggle('is-paused');
+      this.setAttribute('aria-pressed', paused ? 'true' : 'false');
+      this.textContent = paused
+        ? (lang === 'ar' ? '▶ تشغيل العرض المستمر' : '▶ Resume Continuous Slideshow')
+        : (lang === 'ar' ? '⏸ إيقاف مؤقت' : '⏸ Pause Slideshow');
+    });
+  }
+
+  var lightbox = document.getElementById('luxLightbox');
+  var lbImg = document.getElementById('luxLbImg');
+  var lbCap = document.getElementById('luxLbCap');
+  var lbClose = document.getElementById('luxLbClose');
+  if (lightbox && lbImg) {
+    var slideCards = document.querySelectorAll('.lux-marquee-card');
+    for (var sc = 0; sc < slideCards.length; sc++) {
+      slideCards[sc].addEventListener('click', function () {
+        var im = this.querySelector('img');
+        var capEl = this.querySelector('figcaption span');
+        if (!im) return;
+        lbImg.src = im.src;
+        lbImg.alt = im.alt || '';
+        if (lbCap) lbCap.textContent = capEl ? capEl.textContent : (im.alt || '');
+        lightbox.removeAttribute('hidden');
+      });
+    }
+    if (lbClose) lbClose.addEventListener('click', function () { lightbox.setAttribute('hidden', ''); });
+    lightbox.addEventListener('click', function (e) { if (e.target === lightbox) lightbox.setAttribute('hidden', ''); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !lightbox.hasAttribute('hidden')) lightbox.setAttribute('hidden', ''); });
+  }
+
   // PDPL Privacy Consent Banner
   var consentBar = document.getElementById('luxConsentBar');
   if (consentBar && !localStorage.getItem('lux_pdpl_consent')) {
