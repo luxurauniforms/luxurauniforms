@@ -404,8 +404,8 @@
       if (waBtn) {
         var waBase = document.body.getAttribute('data-wa') || 'https://wa.me/966543848133';
         var brief = lang === 'ar'
-          ? ('السلام عليكم لوكسورا، أرغب بطلب/تفصيل زي (' + roleName + ') — الموديل: ' + styleTxt + ' — اللون: ' + colorTxt + ' (جاهز أو تفصيل حسب الطلب).')
-          : ('Hello LUXURA, I would like Ready-Made or Custom uniforms for [' + roleName + '] — Style: ' + styleTxt + ' — Color: ' + colorTxt + '.');
+          ? ('السلام عليكم لوكسورا، أرغب بطلب/تفصيل زي (' + roleName + ') — الموديل: ' + styleTxt + (colorTxt ? (' — اللون: ' + colorTxt) : '') + ' (جاهز أو تفصيل حسب الطلب).')
+          : ('Hello LUXURA, I would like Ready-Made or Custom uniforms for [' + roleName + '] — Style: ' + styleTxt + (colorTxt ? (' — Color: ' + colorTxt) : '') + '.');
         waBtn.setAttribute('href', waBase + '?text=' + encodeURIComponent(brief));
       }
     }
