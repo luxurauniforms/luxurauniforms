@@ -1012,6 +1012,78 @@ html[dir="rtl"] .lux-daily-label { text-transform: none; letter-spacing: 0; }
 }
 .lux-swatch-dot { width: 12px; height: 12px; border-radius: 50%; border: 1px solid rgba(11,25,44,.22); flex-shrink: 0; }
 
+/* All-Uniform Ready & Custom 5x5 Explorer */
+.lux-roles-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.4rem;
+}
+.lux-role-card {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  box-shadow: var(--shadow);
+  transition: transform .24s ease, box-shadow .24s ease, border-color .24s ease;
+}
+.lux-role-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-lg); border-color: rgba(198, 154, 61, .7); }
+.lux-role-media { position: relative; aspect-ratio: 4 / 3; overflow: hidden; background: var(--ivory); }
+.lux-role-media img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .4s ease; }
+.lux-role-card:hover .lux-role-media img { transform: scale(1.04); }
+.lux-role-mode {
+  position: absolute;
+  top: .68rem;
+  inset-inline-start: .68rem;
+  background: rgba(11, 25, 44, .88);
+  color: #F4E6C1;
+  border: 1px solid rgba(232, 206, 139, .55);
+  border-radius: 999px;
+  padding: .22rem .62rem;
+  font-size: .7rem;
+  font-weight: 700;
+}
+.lux-role-body { padding: 1.15rem; display: flex; flex-direction: column; gap: .62rem; flex: 1; }
+.lux-role-body h3 { margin: 0; font-size: 1.08rem; color: var(--navy); }
+.lux-role-picked {
+  font-size: .78rem;
+  font-weight: 700;
+  color: var(--gold-dark);
+  background: var(--gold-soft);
+  border: 1px solid rgba(198, 154, 61, .4);
+  padding: .3rem .65rem;
+  border-radius: 8px;
+}
+.lux-style-label { display: block; font-size: .74rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; margin-bottom: .25rem; }
+html[dir="rtl"] .lux-style-label { text-transform: none; letter-spacing: 0; }
+.lux-style-pills { display: flex; flex-wrap: wrap; gap: .32rem; }
+.lux-style-pill {
+  padding: .25rem .56rem;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--ivory);
+  color: var(--navy);
+  font: inherit;
+  font-size: .74rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background .16s, color .16s, border-color .16s;
+}
+.lux-style-pill.active, .lux-style-pill:hover { background: var(--navy); color: #FAF6EC; border-color: var(--navy); }
+.lux-role-swatches { display: flex; flex-wrap: wrap; gap: .42rem; align-items: center; }
+.lux-role-swatch {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 2px solid rgba(11, 25, 44, .22);
+  cursor: pointer;
+  padding: 0;
+  transition: transform .16s, box-shadow .16s;
+}
+.lux-role-swatch.active { transform: scale(1.15); box-shadow: 0 0 0 2px var(--white), 0 0 0 4px var(--gold); }
+.lux-role-foot { margin-top: auto; padding-top: .4rem; display: flex; justify-content: space-between; align-items: center; gap: .5rem; }
+
 /* Interactive Studio Customizer */
 .lux-customizer-grid {
   display: grid;
@@ -1360,7 +1432,7 @@ html[dir="rtl"] .lux-marquee-card figcaption { direction: rtl; }
   .lux-process-track::before { display: none; }
   .lux-trust-item:nth-child(2) { border-inline-end: none; }
   .lux-trust-item:nth-child(1), .lux-trust-item:nth-child(2) { border-bottom: 1px solid var(--border); }
-  .lux-grid-3, .lux-faq-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .lux-grid-3, .lux-faq-grid, .lux-roles-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .lux-floating-bar {
     inset-inline: 0;
     bottom: 0;
@@ -1379,7 +1451,7 @@ html[dir="rtl"] .lux-marquee-card figcaption { direction: rtl; }
 @media (max-width: 680px) {
   .lux-topbar-hide { display: none; }
   .lux-topbar { padding: .32rem 0; font-size: .78rem; }
-  .lux-hero-grid, .lux-atelier-split, .lux-prod-grid, .lux-grid-2, .lux-grid-3, .lux-grid-4, .lux-footer-grid, .lux-form-grid, .lux-pricing-grid, .lux-trust-grid, .lux-faq-grid, .lux-process-track {
+  .lux-hero-grid, .lux-atelier-split, .lux-prod-grid, .lux-grid-2, .lux-grid-3, .lux-grid-4, .lux-footer-grid, .lux-form-grid, .lux-pricing-grid, .lux-trust-grid, .lux-faq-grid, .lux-process-track, .lux-roles-grid {
     grid-template-columns: minmax(0, 1fr);
   }
   .lux-trust-item { border-inline-end: none; border-bottom: 1px solid var(--border); padding: .95rem .9rem; }

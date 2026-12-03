@@ -387,6 +387,56 @@
     }
   }
 
+  // Interactive 5x5 All-Uniform Roles Explorer (5+ Styles x 5+ Colors across every sector)
+  var rolesGrid = document.getElementById('luxAllRolesGrid');
+  if (rolesGrid) {
+    function syncRoleCard(card) {
+      var roleName = card.getAttribute(lang === 'ar' ? 'data-role-ar' : 'data-role-en') || '';
+      var activeStyle = card.querySelector('.lux-style-pill.active');
+      var activeColor = card.querySelector('.lux-role-swatch.active');
+      var styleTxt = activeStyle ? activeStyle.textContent.trim() : '';
+      var colorTxt = activeColor ? (activeColor.getAttribute(lang === 'ar' ? 'data-color-ar' : 'data-color-en') || '') : '';
+      var picked = card.querySelector('.lux-role-picked');
+      if (picked) {
+        picked.textContent = styleTxt + (colorTxt ? (' • ' + colorTxt) : '');
+      }
+      var waBtn = card.querySelector('.lux-role-wa');
+      if (waBtn) {
+        var waBase = document.body.getAttribute('data-wa') || 'https://wa.me/966543848133';
+        var brief = lang === 'ar'
+          ? ('السلام عليكم لوكسورا، أرغب بطلب/تفصيل زي (' + roleName + ') — الموديل: ' + styleTxt + ' — اللون: ' + colorTxt + ' (جاهز أو تفصيل حسب الطلب).')
+          : ('Hello LUXURA, I would like Ready-Made or Custom uniforms for [' + roleName + '] — Style: ' + styleTxt + ' — Color: ' + colorTxt + '.');
+        waBtn.setAttribute('href', waBase + '?text=' + encodeURIComponent(brief));
+      }
+    }
+    var stylePills = rolesGrid.querySelectorAll('.lux-style-pill');
+    for (var sp = 0; sp < stylePills.length; sp++) {
+      stylePills[sp].addEventListener('click', function () {
+        var card = this.closest('.lux-role-card');
+        if (!card) return;
+        var siblings = card.querySelectorAll('.lux-style-pill');
+        for (var k = 0; k < siblings.length; k++) siblings[k].classList.remove('active');
+        this.classList.add('active');
+        syncRoleCard(card);
+      });
+    }
+    var roleSwatches = rolesGrid.querySelectorAll('.lux-role-swatch');
+    for (var rs = 0; rs < roleSwatches.length; rs++) {
+      roleSwatches[rs].addEventListener('click', function () {
+        var card = this.closest('.lux-role-card');
+        if (!card) return;
+        var siblings = card.querySelectorAll('.lux-role-swatch');
+        for (var k = 0; k < siblings.length; k++) siblings[k].classList.remove('active');
+        this.classList.add('active');
+        syncRoleCard(card);
+      });
+    }
+    var allRoleCards = rolesGrid.querySelectorAll('.lux-role-card');
+    for (var rc = 0; rc < allRoleCards.length; rc++) {
+      syncRoleCard(allRoleCards[rc]);
+    }
+  }
+
   // Interactive 3D Bespoke Showcase Stage + Pointer Depth Tilt
   var prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var showcase3d = document.getElementById('lux3dShowcase');
