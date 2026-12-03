@@ -732,6 +732,31 @@ html[dir="rtl"] .lux-quote-card blockquote { font-family: 'Amiri', 'IBM Plex San
   color: var(--gold-light);
   letter-spacing: .04em;
 }
+.lux-daily-quote {
+  margin: 1.35rem auto 0;
+  padding: .95rem 1.25rem;
+  max-width: 680px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, .06);
+  border: 1px solid rgba(232, 206, 139, .28);
+}
+.lux-daily-label {
+  display: block;
+  font-size: .74rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  color: var(--gold-light);
+  margin-bottom: .3rem;
+}
+html[dir="rtl"] .lux-daily-label { text-transform: none; letter-spacing: 0; }
+.lux-daily-quote p {
+  margin: 0;
+  color: #F4F6FA;
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.65;
+}
 
 /* CTA Banner & City Pills */
 .lux-cta-banner {
