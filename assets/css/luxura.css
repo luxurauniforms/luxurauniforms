@@ -364,19 +364,13 @@ body.lux-menu-open .lux-consent-bar {
   z-index: 0;
   pointer-events: none;
 }
-.lux-hero-bg img,
-.lux-hero-bg video {
-  position: absolute;
-  inset: 0;
+.lux-hero-bg img {
   width: 100%;
   height: 100%;
   object-fit: cover;
   object-position: center;
-}
-.lux-hero-bg img {
   animation: luxKb 24s ease-in-out infinite alternate;
 }
-.lux-hero-video { opacity: .68; mix-blend-mode: normal; }
 .lux-hero-motto {
   display: inline-flex;
   align-items: center;
@@ -1160,83 +1154,6 @@ html[dir="rtl"] .lux-quote-card blockquote { font-family: 'Amiri', 'IBM Plex San
 .lux-rv { opacity: 0; transform: translateY(18px); transition: opacity .55s ease, transform .55s cubic-bezier(.22, 1, .36, 1); }
 .lux-rv.lux-in { opacity: 1; transform: none; }
 
-/* Atelier Cinema Video Showcase + 5 Tailoring Promises */
-.lux-cinema-grid {
-  display: grid;
-  grid-template-columns: 1.15fr .85fr;
-  gap: 2rem;
-  align-items: center;
-}
-.lux-cinema-stage {
-  background: var(--navy);
-  border: 1px solid rgba(232, 206, 139, .38);
-  border-radius: 18px;
-  overflow: hidden;
-  box-shadow: var(--shadow-lg);
-}
-.lux-cinema-video {
-  width: 100%;
-  aspect-ratio: 16 / 9;
-  display: block;
-  object-fit: cover;
-  background: #07111F;
-}
-.lux-cinema-bar {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: center;
-  gap: .75rem;
-  padding: .85rem 1.05rem;
-  background: #081425;
-  border-top: 1px solid rgba(232, 206, 139, .22);
-}
-.lux-reel-cap { font-size: .86rem; color: #F2DC9F; font-weight: 600; }
-.lux-reel-tabs { display: flex; flex-wrap: wrap; gap: .45rem; }
-.lux-reel-btn {
-  padding: .42rem .85rem;
-  border-radius: 999px;
-  border: 1px solid rgba(232, 206, 139, .4);
-  background: rgba(255, 255, 255, .06);
-  color: #E8E3D9;
-  font: inherit;
-  font-size: .8rem;
-  font-weight: 700;
-  cursor: pointer;
-  transition: background .18s, color .18s, border-color .18s;
-}
-.lux-reel-btn.active, .lux-reel-btn:hover { background: var(--gold-grad); color: var(--navy); border-color: var(--gold); }
-
-.lux-promises-stack { display: flex; flex-direction: column; gap: .72rem; }
-.lux-promise-card {
-  display: flex;
-  align-items: flex-start;
-  gap: .85rem;
-  padding: .92rem 1.05rem;
-  background: var(--white);
-  border: 1px solid var(--border);
-  border-inline-start: 3.5px solid var(--gold);
-  border-radius: 13px;
-  box-shadow: var(--shadow);
-  transition: transform .22s ease, box-shadow .22s ease;
-}
-.lux-promise-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-lg); }
-.lux-promise-num {
-  flex-shrink: 0;
-  width: 34px;
-  height: 34px;
-  border-radius: 50%;
-  background: var(--navy);
-  color: #F3DFAA;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  font-weight: 800;
-  font-size: .82rem;
-}
-.lux-promise-card strong { display: block; color: var(--navy); font-size: 1rem; line-height: 1.4; margin-bottom: .18rem; }
-.lux-promise-card > div span { display: block; color: var(--muted); font-size: .84rem; line-height: 1.45; }
-
 /* Interactive 3D Bespoke Showcase Stage */
 .lux-3d-wrap {
   display: grid;
@@ -1292,7 +1209,7 @@ html[dir="rtl"] .lux-quote-card blockquote { font-family: 'Amiri', 'IBM Plex San
 }
 .lux-3d-btn.active, .lux-3d-btn:hover { background: var(--gold-grad); color: var(--navy); border-color: var(--gold); font-weight: 700; }
 
-/* 30-Image Continuous Moving 3D Slideshow */
+/* 30-Image Continuous Moving Left-to-Right 3D Slideshow */
 .lux-marquee-wrap { padding: clamp(2.8rem, 5vw, 4.4rem) 0; background: var(--ivory); border-block: 1px solid rgba(219, 209, 192, .7); overflow: hidden; }
 .lux-marquee-controls { display: flex; justify-content: center; align-items: center; gap: .75rem; margin-bottom: 1.5rem; flex-wrap: wrap; }
 .lux-marquee-viewport {
@@ -1303,14 +1220,14 @@ html[dir="rtl"] .lux-quote-card blockquote { font-family: 'Amiri', 'IBM Plex San
   padding-block: .65rem;
 }
 @keyframes luxMarquee {
-  0% { transform: translate3d(0, 0, 0); }
-  100% { transform: translate3d(-50%, 0, 0); }
+  0% { transform: translate3d(-50%, 0, 0); }
+  100% { transform: translate3d(0, 0, 0); }
 }
 .lux-marquee-track {
   display: flex;
   gap: 1.15rem;
   width: max-content;
-  animation: luxMarquee 88s linear infinite;
+  animation: luxMarquee 68s linear infinite;
   will-change: transform;
 }
 .lux-marquee-viewport:hover .lux-marquee-track,
@@ -1411,7 +1328,7 @@ html[dir="rtl"] .lux-marquee-card figcaption { direction: rtl; }
   .lux-nav { display: none; }
   .lux-burger { display: flex; }
   .lux-hero-grid, .lux-atelier-split, .lux-prod-grid, .lux-grid-4, .lux-footer-grid, .lux-pricing-grid, .lux-trust-grid, .lux-customizer-grid, .lux-compare-wrap { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .lux-hero-atelier .lux-hero-grid, .lux-customizer-grid, .lux-compare-wrap, .lux-cinema-grid, .lux-3d-wrap { grid-template-columns: minmax(0, 1fr); }
+  .lux-hero-atelier .lux-hero-grid, .lux-customizer-grid, .lux-compare-wrap, .lux-3d-wrap { grid-template-columns: minmax(0, 1fr); }
   .lux-hero-copy { min-width: 0; max-width: 100%; }
   .lux-trust-ribbon { margin-top: 0; padding-top: 1.4rem; }
   .lux-process-track { grid-template-columns: repeat(2, minmax(0, 1fr)); }

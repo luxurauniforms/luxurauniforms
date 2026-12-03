@@ -321,7 +321,7 @@
     if (navigator.sendBeacon) {
       navigator.sendBeacon('/api/analytics/track', new Blob([payload], { type: 'application/json' }));
     } else {
-      fetch('/api/analytics/track', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: payload, keepalive: true });
+      fetch('/api/analytics/track', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: payload, keepalive: true }).catch(function () {});
     }
   });
 
@@ -387,38 +387,8 @@
     }
   }
 
-  // Atelier Cinema Video Reels Switcher & Reduced-Motion Video Guard
-  var heroVid = document.querySelector('.lux-hero-video');
-  var prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (heroVid && prefersReduced) {
-    try { heroVid.pause(); heroVid.removeAttribute('autoplay'); } catch (e) {}
-  }
-
-  var reelVideo = document.getElementById('luxReelVideo');
-  var reelSource = document.getElementById('luxReelSource');
-  var reelCap = document.getElementById('luxReelCap');
-  var reelBtns = document.querySelectorAll('#luxReelTabs .lux-reel-btn');
-  if (reelVideo && reelSource && reelBtns.length) {
-    for (var rb = 0; rb < reelBtns.length; rb++) {
-      reelBtns[rb].addEventListener('click', function () {
-        for (var k = 0; k < reelBtns.length; k++) reelBtns[k].classList.remove('active');
-        this.classList.add('active');
-        var src = this.getAttribute('data-src');
-        var poster = this.getAttribute('data-poster');
-        var cap = this.getAttribute(lang === 'ar' ? 'data-cap-ar' : 'data-cap-en') || '';
-        if (src) {
-          reelSource.setAttribute('src', src);
-          if (poster) reelVideo.setAttribute('poster', poster);
-          reelVideo.load();
-          var pr = reelVideo.play();
-          if (pr && pr.catch) pr.catch(function () {});
-        }
-        if (reelCap) reelCap.textContent = cap;
-      });
-    }
-  }
-
   // Interactive 3D Bespoke Showcase Stage + Pointer Depth Tilt
+  var prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var showcase3d = document.getElementById('lux3dShowcase');
   if (showcase3d) {
     var img3d = document.getElementById('lux3dImg');
@@ -493,17 +463,23 @@
   var consentBar = document.getElementById('luxConsentBar');
   if (consentBar && !localStorage.getItem('lux_pdpl_consent')) {
     consentBar.removeAttribute('hidden');
-    document.getElementById('luxConsentAccept').addEventListener('click', function () {
-      localStorage.setItem('lux_pdpl_consent', 'accepted');
-      consentBar.setAttribute('hidden', '');
-      initMarketingTags();
-      if (window.dataLayer) window.dataLayer.push({ event: 'lux_consent_accepted' });
-    });
-    document.getElementById('luxConsentDecline').addEventListener('click', function () {
-      localStorage.setItem('lux_pdpl_consent', 'essential');
-      consentBar.setAttribute('hidden', '');
-      updateGoogleConsent('denied');
-    });
+    var acceptBtn = document.getElementById('luxConsentAccept');
+    var declineBtn = document.getElementById('luxConsentDecline');
+    if (acceptBtn) {
+      acceptBtn.addEventListener('click', function () {
+        localStorage.setItem('lux_pdpl_consent', 'accepted');
+        consentBar.setAttribute('hidden', '');
+        initMarketingTags();
+        if (window.dataLayer) window.dataLayer.push({ event: 'lux_consent_accepted' });
+      });
+    }
+    if (declineBtn) {
+      declineBtn.addEventListener('click', function () {
+        localStorage.setItem('lux_pdpl_consent', 'essential');
+        consentBar.setAttribute('hidden', '');
+        updateGoogleConsent('denied');
+      });
+    }
   } else {
     initMarketingTags();
   }
