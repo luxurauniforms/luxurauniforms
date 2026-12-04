@@ -1725,6 +1725,24 @@
     <image:image><image:loc>https://www.luxurauniform.com/assets/images/generated/gen-ex-jackets.jpg</image:loc></image:image>
   </url>
   <url>
+    <loc>https://www.luxurauniform.com/ar/products/university-of-tabuk-uniform/</loc>
+    <lastmod>2026-12-04</lastmod>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="ar-SA" href="https://www.luxurauniform.com/ar/products/university-of-tabuk-uniform/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.luxurauniform.com/en/products/university-of-tabuk-uniform/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.luxurauniform.com/en/products/university-of-tabuk-uniform/"/>
+    <image:image><image:loc>https://www.luxurauniform.com/assets/images/generated/university-of-tabuk-uniform.jpg</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://www.luxurauniform.com/en/products/university-of-tabuk-uniform/</loc>
+    <lastmod>2026-12-04</lastmod>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="ar-SA" href="https://www.luxurauniform.com/ar/products/university-of-tabuk-uniform/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.luxurauniform.com/en/products/university-of-tabuk-uniform/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.luxurauniform.com/en/products/university-of-tabuk-uniform/"/>
+    <image:image><image:loc>https://www.luxurauniform.com/assets/images/generated/university-of-tabuk-uniform.jpg</image:loc></image:image>
+  </url>
+  <url>
     <loc>https://www.luxurauniform.com/ar/products/industrial-workwear-technician-security-set/</loc>
     <lastmod>2026-12-03</lastmod>
     <priority>0.8</priority>
