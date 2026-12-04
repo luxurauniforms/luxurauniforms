@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" width="800" height="600" role="img" aria-labelledby="utTitle utDesc">
+  <title id="utTitle">University of Tabuk — Gray &amp; Navy Blue Crest Logo</title>
+  <desc id="utDesc">Official style shield crest emblem for University of Tabuk in navy blue and slate gray with bilingual title.</desc>
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#F1F5F9"/>
+      <stop offset="100%" stop-color="#E2E8F0"/>
+    </linearGradient>
+    <linearGradient id="navyGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1B365D"/>
+      <stop offset="100%" stop-color="#0B192E"/>
+    </linearGradient>
+    <linearGradient id="grayGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#E2E8F0"/>
+      <stop offset="100%" stop-color="#94A3B8"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="400" height="300" fill="url(#bgGrad)"/>
+  <rect x="18" y="18" width="364" height="264" rx="14" fill="none" stroke="#CBD5E1" stroke-width="2"/>
+
+  <!-- Centered Shield Crest -->
+  <g transform="translate(140, 32)">
+    <path d="M60 6 L106 22 V58 C106 86 85 104 60 114 C35 104 14 86 14 58 V22 L60 6 Z" fill="url(#navyGrad)" stroke="#94A3B8" stroke-width="3"/>
+    <path d="M60 13 L99 26.5 V57.5 C99 81 81 96.5 60 105.5 C39 96.5 21 81 21 57.5 V26.5 L60 13 Z" fill="none" stroke="#64748B" stroke-width="1.5" stroke-opacity="0.8"/>
+    <path d="M32 54 C32 37 44 26 60 26 C76 26 88 37 88 54" fill="none" stroke="url(#grayGrad)" stroke-width="3" stroke-linecap="round"/>
+    <circle cx="60" cy="37" r="4.5" fill="#CBD5E1"/>
+    <path d="M33 61 C43 58 53 60 60 66 C67 60 77 58 87 61 V79 C77 76 67 78 60 84 C53 78 43 76 33 79 Z" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1.5" stroke-linejoin="round"/>
+    <line x1="60" y1="66" x2="60" y2="84" stroke="#1B365D" stroke-width="2"/>
+    <rect x="37" y="88" width="46" height="14" rx="7" fill="#334155" stroke="#CBD5E1" stroke-width="1.2"/>
+    <text x="60" y="98" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" font-weight="700" letter-spacing="1.8" fill="#F8FAFC">UT</text>
+  </g>
+
+  <!-- Bilingual Lockup -->
+  <text x="200" y="185" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="700" fill="#0B192E">UNIVERSITY OF TABUK</text>
+  <text x="200" y="216" text-anchor="middle" font-family="Segoe UI, Tahoma, Arial, sans-serif" font-size="20" font-weight="700" fill="#334155">جامعة تبوك</text>
+
+  <!-- Color Swatch Pills -->
+  <g transform="translate(115, 240)">
+    <rect x="0" y="0" width="76" height="22" rx="11" fill="#0B192E"/>
+    <text x="38" y="14.5" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" font-weight="600" fill="#F8FAFC">NAVY BLUE</text>
+    <rect x="88" y="0" width="82" height="22" rx="11" fill="#64748B"/>
+    <text x="129" y="14.5" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" font-weight="600" fill="#F8FAFC">SLATE GRAY</text>
+  </g>
+</svg>
